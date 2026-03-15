@@ -71,17 +71,32 @@ juce::String decodeWithPad (const juce::String& payload, const juce::String& pad
 
 juce::Colour phosphor (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.55f, 1.0f, 0.72f, alpha);
+    return juce::Colour::fromFloatRGBA (0.70f, 1.0f, 0.72f, alpha);
 }
 
 juce::Colour amber (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.96f, 0.77f, 0.42f, alpha);
+    return phosphor (alpha);
 }
 
 juce::Colour bunkerRed (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.92f, 0.33f, 0.28f, alpha);
+    return juce::Colour::fromFloatRGBA (0.82f, 1.0f, 0.84f, alpha);
+}
+
+juce::Colour vectrexBg()
+{
+    return juce::Colour (0xff020403);
+}
+
+void drawVectorPanel (juce::Graphics& g, juce::Rectangle<int> area, float corner = 10.0f)
+{
+    g.setColour (vectrexBg());
+    g.fillRoundedRectangle (area.toFloat(), corner);
+    g.setColour (phosphor (0.26f));
+    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), corner, 1.4f);
+    g.setColour (phosphor (0.08f));
+    g.drawRoundedRectangle (area.toFloat().reduced (5.0f), corner - 2.0f, 1.0f);
 }
 
 juce::String formatWindow (double startSeconds, double endSeconds)
@@ -321,8 +336,8 @@ MainComponent::MainComponent()
 
     tuningLabel.setText ("Band Dial // Mc", juce::dontSendNotification);
     gainLabel.setText ("RF Gain", juce::dontSendNotification);
-    tuningLabel.setColour (juce::Label::textColourId, amber (0.95f));
-    gainLabel.setColour (juce::Label::textColourId, amber (0.95f));
+    tuningLabel.setColour (juce::Label::textColourId, phosphor (0.95f));
+    gainLabel.setColour (juce::Label::textColourId, phosphor (0.95f));
     addAndMakeVisible (tuningLabel);
     addAndMakeVisible (gainLabel);
 
@@ -334,14 +349,14 @@ MainComponent::MainComponent()
         button.setColour (juce::TextButton::textColourOnId, juce::Colours::black);
     };
 
-    styleButton (holdButton, juce::Colour (0xff94c987));
-    styleButton (cautionButton, juce::Colour (0xffe5b457));
-    styleButton (escalateButton, juce::Colour (0xffd36d57));
-    styleButton (pinStationButton, juce::Colour (0xffc9b579));
-    styleButton (flagStationButton, juce::Colour (0xffd48773));
-    styleButton (answerPhoneButton, juce::Colour (0xff88b0c6));
-    styleButton (callCommandButton, juce::Colour (0xff90a6cb));
-    styleButton (callListeningPostButton, juce::Colour (0xff93c6ae));
+    styleButton (holdButton, phosphor (0.70f));
+    styleButton (cautionButton, phosphor (0.78f));
+    styleButton (escalateButton, phosphor (0.86f));
+    styleButton (pinStationButton, phosphor (0.66f));
+    styleButton (flagStationButton, phosphor (0.62f));
+    styleButton (answerPhoneButton, phosphor (0.74f));
+    styleButton (callCommandButton, phosphor (0.68f));
+    styleButton (callListeningPostButton, phosphor (0.72f));
 
     addLogLine ("Watch floor active. Polar sector live.");
     addLogLine ("Pad issue " + juce::String (dayIndex) + ": " + groupDigits (dayPad));
@@ -523,10 +538,10 @@ void MainComponent::releaseResources()
 
 void MainComponent::paint (juce::Graphics& g)
 {
-    juce::ColourGradient background (juce::Colour (0xff050605), 0.0f, 0.0f,
-                                     juce::Colour (0xff130f0b), 0.0f, (float) getHeight(),
+    juce::ColourGradient background (juce::Colour (0xff010201), 0.0f, 0.0f,
+                                     juce::Colour (0xff020603), 0.0f, (float) getHeight(),
                                      false);
-    background.addColour (0.45, juce::Colour (0xff0c140f));
+    background.addColour (0.50, juce::Colour (0xff041008));
     g.setGradientFill (background);
     g.fillAll();
 
@@ -1431,27 +1446,24 @@ void MainComponent::addLogLine (const juce::String& line)
 
 void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
 {
-    g.setColour (juce::Colour (0xff121511));
-    g.fillRoundedRectangle (area.toFloat(), 24.0f);
-    g.setColour (juce::Colour (0xff453321));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), 24.0f, 2.2f);
+    drawVectorPanel (g, area, 14.0f);
 
     auto inner = area.reduced (18);
     auto header = inner.removeFromTop (42);
     auto dialArea = inner.removeFromTop (inner.getHeight() - 128);
     auto listArea = inner;
 
-    g.setColour (amber (0.94f));
+    g.setColour (phosphor (0.96f));
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
     g.drawText ("PPI SCOPE // POLAR SECTOR", header, juce::Justification::centredLeft);
 
     const auto radius = (float) std::min (dialArea.getWidth(), dialArea.getHeight()) * 0.45f;
     const auto centre = dialArea.toFloat().getCentre();
 
-    juce::ColourGradient crtGlow (juce::Colour (0xff123022), centre.x, centre.y,
+    juce::ColourGradient crtGlow (juce::Colour (0xff082812), centre.x, centre.y,
                                   juce::Colour (0xff010201), centre.x, dialArea.getBottom(),
                                   true);
-    crtGlow.addColour (0.56, juce::Colour (0xff0b120d));
+    crtGlow.addColour (0.56, juce::Colour (0xff041008));
     g.setGradientFill (crtGlow);
     g.fillEllipse (centre.x - radius, centre.y - radius, radius * 2.0f, radius * 2.0f);
 
@@ -1503,9 +1515,8 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
                           juce::Justification::left, 1);
     }
 
-    g.setColour (juce::Colour (0xff161712));
-    g.fillRoundedRectangle (listArea.toFloat(), 14.0f);
-    g.setColour (amber (0.88f));
+    drawVectorPanel (g, listArea, 10.0f);
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
     g.drawText ("RETURN STRIP", listArea.removeFromTop (28), juce::Justification::centredLeft);
 
@@ -1525,10 +1536,7 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
 
 void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area)
 {
-    g.setColour (juce::Colour (0xff16110d));
-    g.fillRoundedRectangle (area.toFloat(), 24.0f);
-    g.setColour (juce::Colour (0xff52402e));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), 24.0f, 2.0f);
+    drawVectorPanel (g, area, 14.0f);
 
     auto inner = area.reduced (18);
     auto title = inner.removeFromTop (42);
@@ -1540,49 +1548,47 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
     inner.removeFromTop (8);
     auto stationArea = inner;
 
-    g.setColour (amber (0.92f));
+    g.setColour (phosphor (0.95f));
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
     g.drawText ("HF INTERCEPT RACK", title, juce::Justification::centredLeft);
 
-    g.setColour (juce::Colour (0xff241b13));
-    g.fillRoundedRectangle (featureArea.toFloat(), 14.0f);
-    g.setColour (juce::Colour (0xff241b13));
-    g.fillRoundedRectangle (meterArea.toFloat(), 14.0f);
-    g.fillRoundedRectangle (transcriptArea.toFloat(), 14.0f);
-    g.fillRoundedRectangle (stationArea.toFloat(), 14.0f);
+    drawVectorPanel (g, featureArea, 10.0f);
+    drawVectorPanel (g, meterArea, 10.0f);
+    drawVectorPanel (g, transcriptArea, 10.0f);
+    drawVectorPanel (g, stationArea, 10.0f);
 
-    g.setColour (amber (0.88f));
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("NET CONDITION", featureArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setColour (juce::Colours::white.withAlpha (0.78f));
     g.setFont (juce::FontOptions (13.0f));
     g.drawFittedText (stationFeatureSummary, featureArea.reduced (2), juce::Justification::topLeft, 3);
 
-    g.setColour (amber (0.85f));
+    g.setColour (phosphor (0.85f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("LOCK INDICATOR", meterArea.removeFromTop (22), juce::Justification::centredLeft);
 
     auto bar = meterArea.reduced (12, 10).withTrimmedTop (10);
-    g.setColour (juce::Colour (0xff080605));
+    g.setColour (juce::Colour (0xff020302));
     g.fillRoundedRectangle (bar.toFloat(), 6.0f);
-    g.setColour (amber (0.98f));
+    g.setColour (phosphor (0.98f));
     g.fillRoundedRectangle (bar.withWidth ((int) std::round (bar.getWidth() * currentSignalStrength)).toFloat(), 6.0f);
     g.setColour (juce::Colours::white.withAlpha (0.72f));
     g.setFont (juce::FontOptions (13.0f));
     g.drawText ("Static " + juce::String (currentStaticLevel, 2) + "   Jammer " + juce::String (jammerStrength, 2),
                 meterArea.removeFromBottom (22), juce::Justification::centredRight);
 
-    g.setColour (amber (0.88f));
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("COPY SHEET", transcriptArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (15.0f));
     g.drawText (tunedStationName, transcriptArea.removeFromTop (22), juce::Justification::centredLeft);
     g.drawText (stationFlavor, transcriptArea.removeFromTop (18), juce::Justification::centredLeft);
-    g.setColour (juce::Colour (0xfff7c66e));
+    g.setColour (phosphor (0.98f));
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
     g.drawFittedText (tunedTranscript, transcriptArea.reduced (12), juce::Justification::centred, 2);
 
-    g.setColour (amber (0.88f));
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("BAND BOARD", stationArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (12.5f));
@@ -1595,7 +1601,7 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
     g.setColour (juce::Colours::white.withAlpha (0.72f));
     g.drawText (scheduleOutlook, stationArea.removeFromTop (18), juce::Justification::topLeft);
     g.drawText (factionMemorySummary, stationArea.removeFromTop (18), juce::Justification::topLeft);
-    g.setColour (amber (0.84f));
+    g.setColour (phosphor (0.84f));
 
     for (const auto& station : stations)
     {
@@ -1638,7 +1644,7 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
                     + "  D:" + juce::String (station.deceptiveReports)
                     + "  A:" + juce::String (station.ambiguousReports),
                     stationArea.removeFromTop (16), juce::Justification::topLeft);
-        g.setColour (amber (0.84f));
+        g.setColour (phosphor (0.84f));
 
         if (stationArea.getHeight() < 34)
             break;
@@ -1647,10 +1653,7 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
 
 void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
 {
-    g.setColour (juce::Colour (0xff120f0d));
-    g.fillRoundedRectangle (area.toFloat(), 20.0f);
-    g.setColour (juce::Colour (0xff534838));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), 20.0f, 1.9f);
+    drawVectorPanel (g, area, 12.0f);
 
     auto inner = area.reduced (16);
     auto top = inner.removeFromTop (108);
@@ -1659,12 +1662,11 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
     inner.removeFromTop (8);
     auto logs = inner;
 
-    g.setColour (juce::Colour (0xff211a15));
-    g.fillRoundedRectangle (top.toFloat(), 14.0f);
-    g.fillRoundedRectangle (notebookArea.toFloat(), 14.0f);
-    g.fillRoundedRectangle (logs.toFloat(), 14.0f);
+    drawVectorPanel (g, top, 10.0f);
+    drawVectorPanel (g, notebookArea, 10.0f);
+    drawVectorPanel (g, logs, 10.0f);
 
-    g.setColour (amber (0.94f));
+    g.setColour (phosphor (0.94f));
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     g.drawText ("PAD LOCKER", area.removeFromTop (32), juce::Justification::centredTop);
 
@@ -1675,7 +1677,7 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
     g.drawText ("Read " + trafficSummary, top.removeFromTop (22).reduced (0, 2), juce::Justification::topLeft, true);
     g.drawText ("Board " + outcomeBanner, top.reduced (0, 2), juce::Justification::topLeft, true);
 
-    g.setColour (amber (0.90f));
+    g.setColour (phosphor (0.90f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
     g.drawText ("FREQUENCY BOOK", notebookArea.removeFromTop (24), juce::Justification::centredLeft);
     g.setColour (juce::Colours::white.withAlpha (0.82f));
@@ -1712,7 +1714,7 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
             break;
     }
 
-    g.setColour (amber (0.90f));
+    g.setColour (phosphor (0.90f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
     g.drawText ("WATCH LOG", logs.removeFromTop (24), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
@@ -1723,10 +1725,7 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
 
 void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
 {
-    g.setColour (juce::Colour (0xff101211));
-    g.fillRoundedRectangle (area.toFloat(), 20.0f);
-    g.setColour (juce::Colour (0xff304033));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), 20.0f, 1.8f);
+    drawVectorPanel (g, area, 12.0f);
 
     auto inner = area.reduced (16);
 
@@ -1737,24 +1736,26 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     const juce::String alertText = alertLevel == 0 ? "WHITE"
                                   : alertLevel == 1 ? "AMBER"
                                   : "RED";
-    const auto alertColour = alertLevel == 0 ? juce::Colour (0xff86c58f)
-                           : alertLevel == 1 ? juce::Colour (0xfff0bc59)
-                                             : juce::Colour (0xffea6a55);
+    const auto alertColour = phosphor (alertLevel == 0 ? 0.58f : alertLevel == 1 ? 0.80f : 1.0f);
 
-    g.setColour (juce::Colour (0xff171e19));
+    g.setColour (vectrexBg());
     auto banner = inner.removeFromTop (62);
-    g.fillRoundedRectangle (banner.toFloat(), 14.0f);
+    g.fillRoundedRectangle (banner.toFloat(), 10.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (banner.toFloat(), 10.0f, 1.1f);
     g.setColour (alertColour);
     g.setFont (juce::FontOptions (28.0f, juce::Font::bold));
     g.drawText (alertText, banner.removeFromLeft (160), juce::Justification::centred);
-    g.setColour (juce::Colours::white.withAlpha (0.88f));
+    g.setColour (phosphor (0.78f));
     g.setFont (juce::FontOptions (14.0f));
     g.drawFittedText (shiftClockText + "   index " + juce::String (score), banner.reduced (8), juce::Justification::centredRight, 1);
 
-    g.setColour (juce::Colour (0xff171e19));
+    g.setColour (vectrexBg());
     auto objectiveArea = inner.removeFromTop (88);
-    g.fillRoundedRectangle (objectiveArea.toFloat(), 14.0f);
-    g.setColour (amber (0.90f));
+    g.fillRoundedRectangle (objectiveArea.toFloat(), 10.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (objectiveArea.toFloat(), 10.0f, 1.1f);
+    g.setColour (phosphor (0.90f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("TASKING", objectiveArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setColour (phosphor (0.76f));
@@ -1763,19 +1764,23 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     g.drawFittedText (bunkerStatus, objectiveArea.reduced (2), juce::Justification::topLeft, 2);
 
     auto scoreArea = inner.removeFromTop (78);
-    g.setColour (juce::Colour (0xff171e19));
-    g.fillRoundedRectangle (scoreArea.toFloat(), 14.0f);
-    g.setColour (shiftResolved ? (shiftWin ? juce::Colour (0xff9ad18b) : juce::Colour (0xffeb7564)) : amber (0.85f));
+    g.setColour (vectrexBg());
+    g.fillRoundedRectangle (scoreArea.toFloat(), 10.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (scoreArea.toFloat(), 10.0f, 1.1f);
+    g.setColour (shiftResolved ? phosphor (shiftWin ? 0.88f : 0.62f) : phosphor (0.85f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("WATCH FILE", scoreArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
-    g.setColour (juce::Colours::white.withAlpha (0.86f));
+    g.setColour (phosphor (0.76f));
     g.drawText ("clean watches " + juce::String (successfulShifts), scoreArea.removeFromTop (18), juce::Justification::topLeft);
     g.drawText ("bad watches " + juce::String (failedShifts), scoreArea.removeFromTop (18), juce::Justification::topLeft);
     g.drawText (shiftResolved ? "board settled" : "board live", scoreArea, juce::Justification::topLeft, true);
 
-    g.setColour (juce::Colour (0xff171e19));
-    g.fillRoundedRectangle (inner.toFloat(), 14.0f);
+    g.setColour (vectrexBg());
+    g.fillRoundedRectangle (inner.toFloat(), 10.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (inner.toFloat(), 10.0f, 1.1f);
     g.setColour (phosphor (0.84f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("TRACK FILE", inner.removeFromTop (22), juce::Justification::centredLeft);
@@ -1796,28 +1801,24 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
 
 void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area)
 {
-    g.setColour (juce::Colour (0xff141110));
-    g.fillRoundedRectangle (area.toFloat(), 20.0f);
-    g.setColour (juce::Colour (0xff54463b));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), 20.0f, 1.8f);
+    drawVectorPanel (g, area, 12.0f);
 
     auto inner = area.reduced (16);
     auto header = inner.removeFromTop (26);
     auto body = inner;
 
-    g.setColour (amber (0.90f));
+    g.setColour (phosphor (0.92f));
     g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
     g.drawText ("LINE 4 // FIELD PHONE", header, juce::Justification::centredLeft);
 
     auto left = body.removeFromLeft (body.proportionOfWidth (0.34f));
     auto right = body;
 
-    g.setColour (juce::Colour (0xff231c18));
-    g.fillRoundedRectangle (left.toFloat(), 14.0f);
-    g.fillRoundedRectangle (right.toFloat(), 14.0f);
+    drawVectorPanel (g, left, 10.0f);
+    drawVectorPanel (g, right, 10.0f);
 
     auto handset = left.reduced (12);
-    g.setColour (phoneRinging ? bunkerRed (0.82f) : juce::Colour (0xff7b6a5b));
+    g.setColour (phoneRinging ? phosphor (0.92f) : phosphor (0.35f));
     g.fillRoundedRectangle (handset.removeFromTop (20).toFloat(), 8.0f);
     handset.removeFromTop (10);
     g.fillEllipse (handset.removeFromTop (38).reduced (4).toFloat());
@@ -1826,15 +1827,15 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     handset.removeFromTop (8);
     g.fillEllipse (handset.removeFromTop (38).reduced (4).toFloat());
 
-    g.setColour (phoneRinging ? amber (0.96f) : juce::Colours::white.withAlpha (0.72f));
+    g.setColour (phoneRinging ? phosphor (0.96f) : phosphor (0.72f));
     g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
     g.drawFittedText (phoneRinging ? "RING" : phoneAnswered ? "LIVE" : "IDLE",
                       left.removeFromBottom (22), juce::Justification::centred, 1);
 
-    g.setColour (amber (0.86f));
+    g.setColour (phosphor (0.86f));
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     g.drawText (phoneCaller, right.removeFromTop (20), juce::Justification::topLeft);
-    g.setColour (juce::Colours::white.withAlpha (0.82f));
+    g.setColour (phosphor (0.78f));
     g.setFont (juce::FontOptions (13.5f));
     g.drawFittedText (phoneStatus, right.removeFromTop (34), juce::Justification::topLeft, 2);
     g.drawText (outboundStatus, right.removeFromTop (18), juce::Justification::topLeft);
@@ -1843,17 +1844,17 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
 
 void MainComponent::paintOverlay (juce::Graphics& g)
 {
-    g.setColour (juce::Colours::black.withAlpha (0.12f));
-    for (int y = 0; y < getHeight(); y += 3)
+    g.setColour (phosphor (0.035f));
+    for (int y = 0; y < getHeight(); y += 4)
         g.fillRect (0, y, getWidth(), 1);
 
     juce::ColourGradient vignette (juce::Colours::transparentBlack, (float) getWidth() * 0.5f, (float) getHeight() * 0.5f,
-                                   juce::Colours::black.withAlpha (0.55f), (float) getWidth(), (float) getHeight(),
+                                   juce::Colours::black.withAlpha (0.72f), (float) getWidth(), (float) getHeight(),
                                    true);
     vignette.addColour (0.55, juce::Colours::transparentBlack);
     g.setGradientFill (vignette);
     g.fillAll();
 
-    g.setColour (amber (0.05f + (scoreboardFlash ? 0.06f : 0.0f)));
-    g.fillEllipse ((float) getWidth() * 0.48f, (float) getHeight() * 0.02f, (float) getWidth() * 0.34f, (float) getHeight() * 0.16f);
+    g.setColour (phosphor (0.06f + (scoreboardFlash ? 0.05f : 0.0f)));
+    g.fillEllipse ((float) getWidth() * 0.22f, (float) getHeight() * 0.10f, (float) getWidth() * 0.56f, (float) getHeight() * 0.78f);
 }
