@@ -72,62 +72,62 @@ juce::String decodeWithPad (const juce::String& payload, const juce::String& pad
 
 juce::Colour phosphor (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.92f, 0.98f, 1.0f, alpha);
+    return juce::Colour::fromFloatRGBA (0.86f, 0.88f, 0.82f, alpha);
 }
 
 juce::Colour amber (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (1.0f, 0.82f, 0.38f, alpha);
+    return juce::Colour::fromFloatRGBA (0.78f, 0.60f, 0.28f, alpha);
 }
 
 juce::Colour bunkerRed (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (1.0f, 0.42f, 0.42f, alpha);
+    return juce::Colour::fromFloatRGBA (0.58f, 0.25f, 0.18f, alpha);
 }
 
 juce::Colour vectrexBg()
 {
-    return juce::Colour (0xff06080b);
+    return juce::Colour (0xff090b0b);
 }
 
 juce::Colour overlayGreen (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.58f, 0.78f, 0.39f, alpha);
+    return juce::Colour::fromFloatRGBA (0.40f, 0.48f, 0.29f, alpha);
 }
 
 juce::Colour overlayAmber (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.79f, 0.70f, 0.34f, alpha);
+    return juce::Colour::fromFloatRGBA (0.48f, 0.40f, 0.23f, alpha);
 }
 
 juce::Colour overlayBlue (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.48f, 0.66f, 0.84f, alpha);
+    return juce::Colour::fromFloatRGBA (0.26f, 0.34f, 0.38f, alpha);
 }
 
 juce::Colour overlayRed (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.67f, 0.39f, 0.46f, alpha);
+    return juce::Colour::fromFloatRGBA (0.42f, 0.24f, 0.20f, alpha);
 }
 
 juce::Colour wireAccent()
 {
-    return juce::Colour (0xff6df2ff);
+    return juce::Colour (0xff8e8a72);
 }
 
 juce::Colour c64Border()
 {
-    return juce::Colour (0xff11161a);
+    return juce::Colour (0xff161411);
 }
 
 juce::Colour c64Panel()
 {
-    return juce::Colour (0xff0a0f13);
+    return juce::Colour (0xff12100e);
 }
 
 juce::Colour c64PanelDark()
 {
-    return juce::Colour (0xff0d1318);
+    return juce::Colour (0xff151311);
 }
 
 void drawVectorPanel (juce::Graphics& g, juce::Rectangle<int> area, float corner = 10.0f)
@@ -1397,21 +1397,21 @@ void MainComponent::paint (juce::Graphics& g)
 {
     const auto haze = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.18));
     const auto surge = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.63));
-    juce::ColourGradient bg (juce::Colour::fromFloatRGBA (0.01f, 0.01f, 0.04f, 1.0f), 0.0f, 0.0f,
-                             juce::Colour::fromFloatRGBA (0.02f, 0.05f, 0.08f, 1.0f), 0.0f, (float) getHeight(), false);
-    bg.addColour (0.18, juce::Colour::fromFloatRGBA (0.24f, 0.04f + 0.05f * surge, 0.36f, 1.0f));
-    bg.addColour (0.48, juce::Colour::fromFloatRGBA (0.03f, 0.22f, 0.22f + 0.14f * haze, 1.0f));
-    bg.addColour (0.74, juce::Colour::fromFloatRGBA (0.18f, 0.08f, 0.04f + 0.08f * surge, 1.0f));
+    juce::ColourGradient bg (juce::Colour::fromFloatRGBA (0.03f, 0.03f, 0.03f, 1.0f), 0.0f, 0.0f,
+                             juce::Colour::fromFloatRGBA (0.08f, 0.07f, 0.06f, 1.0f), 0.0f, (float) getHeight(), false);
+    bg.addColour (0.20, juce::Colour::fromFloatRGBA (0.14f, 0.09f + 0.02f * surge, 0.08f, 1.0f));
+    bg.addColour (0.50, juce::Colour::fromFloatRGBA (0.09f, 0.11f, 0.09f + 0.03f * haze, 1.0f));
+    bg.addColour (0.78, juce::Colour::fromFloatRGBA (0.16f, 0.11f, 0.08f + 0.03f * surge, 1.0f));
     g.setGradientFill (bg);
     g.fillAll();
 
-    g.setColour (juce::Colour::fromFloatRGBA (0.70f, 0.10f + 0.10f * haze, 1.0f, 0.32f));
+    g.setColour (juce::Colour::fromFloatRGBA (0.26f, 0.14f + 0.03f * haze, 0.10f, 0.24f));
     g.fillEllipse ((float) getWidth() * -0.02f, (float) getHeight() * -0.04f, (float) getWidth() * 0.54f, (float) getHeight() * 0.60f);
-    g.setColour (juce::Colour::fromFloatRGBA (0.04f, 0.72f, 0.56f + 0.12f * surge, 0.28f));
+    g.setColour (juce::Colour::fromFloatRGBA (0.16f, 0.20f, 0.14f + 0.04f * surge, 0.22f));
     g.fillEllipse ((float) getWidth() * 0.46f, (float) getHeight() * -0.02f, (float) getWidth() * 0.46f, (float) getHeight() * 0.54f);
-    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.44f, 0.08f, 0.18f));
+    g.setColour (juce::Colour::fromFloatRGBA (0.34f, 0.18f, 0.08f, 0.16f));
     g.fillEllipse ((float) getWidth() * 0.26f, (float) getHeight() * 0.50f, (float) getWidth() * 0.56f, (float) getHeight() * 0.36f);
-    g.setColour (juce::Colour::fromFloatRGBA (0.18f, 0.42f, 1.0f, 0.16f));
+    g.setColour (juce::Colour::fromFloatRGBA (0.12f, 0.15f, 0.18f, 0.14f));
     g.fillEllipse ((float) getWidth() * 0.70f, (float) getHeight() * 0.44f, (float) getWidth() * 0.24f, (float) getHeight() * 0.34f);
 
     auto bounds = getLocalBounds().reduced (18);
