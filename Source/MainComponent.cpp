@@ -525,13 +525,25 @@ void MainComponent::initialiseInternetRelays()
         { "missioncontrol", "Mission Control", "MC-12", RadioBand::shortwave, "capsule archive", "Houston relay", "http://ice2.somafm.com/missioncontrol-128-mp3", "https://somafm.com/missioncontrol/", "Historic capsule loops and ambient programme fragments slip through the band.", 12.84, 0.64, {{{ 14.0, 27.0 }, { 54.0, 70.0 }, { 0.0, 0.0 }}}, 2, 0.76, 0.30f },
         { "spacestation", "Space Station Soma", "SS-16", RadioBand::shortwave, "deep-space music", "Orbital feed", "http://ice6.somafm.com/spacestation-128-mp3", "https://somafm.com/spacestation/", "Deep-space programme music surfaces as an off-axis carrier.", 16.12, 0.58, {{{ 6.0, 13.0 }, { 34.0, 49.0 }, { 73.0, 89.0 }}}, 3, 0.71, 0.22f },
         { "groovesalad", "Groove Salad", "KGS-89", RadioBand::fm, "ambient stereo", "Bay relay", "https://ice1.somafm.com/groovesalad-128-mp3", "https://somafm.com/groovesalad/", "Soft ambient programme rides the FM band with broad stereo wash.", 88.7, 0.32, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.91, 0.28f },
+        { "groovesalad_campus", "Groove Salad Campus", "KGS-90", RadioBand::fm, "ambient stereo", "Campus translator", "https://ice1.somafm.com/groovesalad-128-mp3", "https://somafm.com/groovesalad/", "A weaker campus relay fills the lower FM shelf with soft stereo haze.", 89.9, 0.28, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.78, 0.22f },
         { "dronezone", "Drone Zone", "DRN-91", RadioBand::fm, "drone music", "Mountain repeater", "https://ice4.somafm.com/dronezone-128-mp3", "https://somafm.com/dronezone/", "Low drifting drones hold a dense wideband carrier.", 90.9, 0.34, {{{ 4.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.88, 0.27f },
+        { "dronezone_north", "Drone Zone North", "DRN-92", RadioBand::fm, "drone music", "Northern rebroadcast", "https://ice4.somafm.com/dronezone-128-mp3", "https://somafm.com/dronezone/", "A colder rebroadcast hangs nearby with a broader, murkier stereo image.", 92.1, 0.30, {{{ 12.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.74, 0.20f },
         { "secretagent", "Secret Agent", "AGT-94", RadioBand::fm, "spy soundtrack", "Night service", "https://ice2.somafm.com/secretagent-128-mp3", "https://somafm.com/secretagent/", "Spy soundtrack fragments punch through with sharp transients.", 94.3, 0.30, {{{ 18.0, 46.0 }, { 66.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.79, 0.29f },
+        { "secretagent_city", "Secret Agent City", "AGT-96", RadioBand::fm, "spy soundtrack", "Urban affiliate", "https://ice2.somafm.com/secretagent-128-mp3", "https://somafm.com/secretagent/", "A city affiliate throws a narrower, punchier movie-score carrier into the middle dial.", 96.1, 0.27, {{{ 22.0, 58.0 }, { 72.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.76, 0.24f },
         { "beatblender", "Beat Blender", "BBL-99", RadioBand::fm, "club mix", "Metro uplink", "https://ice2.somafm.com/beatblender-128-mp3", "https://somafm.com/beatblender/", "Dense rhythmic programme makes a hot broadcast stripe.", 99.1, 0.33, {{{ 10.0, 34.0 }, { 48.0, 80.0 }, { 0.0, 0.0 }}}, 2, 0.84, 0.31f },
+        { "beatblender_downtown", "Beat Blender Downtown", "BBL-100", RadioBand::fm, "club mix", "Downtown fill-in", "https://ice2.somafm.com/beatblender-128-mp3", "https://somafm.com/beatblender/", "A compressed fill-in transmitter makes the centre of the FM band feel busier.", 100.3, 0.29, {{{ 8.0, 86.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.80, 0.22f },
         { "radioparadise", "Radio Paradise", "RP-103", RadioBand::fm, "eclectic stereo", "National syndication", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "Eclectic full-range music blooms across the upper FM dial.", 103.5, 0.38, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.94, 0.30f },
+        { "radioparadise_coast", "Radio Paradise Coast", "RP-105", RadioBand::fm, "eclectic stereo", "Coastal affiliate", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "A polished affiliate occupies the upper dial with a broad clean stereo shelf.", 105.1, 0.34, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.89, 0.24f },
+        { "spacestation_fm", "Space Station FM", "SS-107", RadioBand::fm, "space music", "Late-night college", "http://ice6.somafm.com/spacestation-128-mp3", "https://somafm.com/spacestation/", "Late-night space music rounds out the high end of the FM dial.", 107.3, 0.31, {{{ 28.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.71, 0.20f },
         { "scanner_am", "SF Scanner Relay", "AM-680", RadioBand::am, "speech relay", "West coast skip", "http://ice2.somafm.com/scanner-128-mp3", "https://somafm.com/scanner/", "Narrow speech-heavy relay sitting low in the medium-wave band.", 680.0, 46.0, {{{ 12.0, 32.0 }, { 61.0, 90.0 }, { 0.0, 0.0 }}}, 2, 0.67, 0.28f },
+        { "scanner_am_night", "Scanner Night Relay", "AM-740", RadioBand::am, "speech relay", "Prairie skip", "http://ice2.somafm.com/scanner-128-mp3", "https://somafm.com/scanner/", "A night-skip police relay drifts in with stronger fading and splatter.", 740.0, 42.0, {{{ 18.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.61, 0.20f },
+        { "secretagent_am", "Secret Agent Relay", "AM-820", RadioBand::am, "drama/music relay", "Border blaster", "https://ice2.somafm.com/secretagent-128-mp3", "https://somafm.com/secretagent/", "Movie-score drama leaks through a hot border-station style signal.", 820.0, 48.0, {{{ 24.0, 70.0 }, { 84.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.59, 0.18f },
         { "missioncontrol_am", "Mission Control Relay", "AM-1010", RadioBand::am, "archival talk", "Central states", "http://ice2.somafm.com/missioncontrol-128-mp3", "https://somafm.com/missioncontrol/", "Capsule chatter and ambient beds seep through a talk-radio channel.", 1010.0, 52.0, {{{ 8.0, 24.0 }, { 40.0, 62.0 }, { 76.0, 95.0 }}}, 3, 0.72, 0.30f },
-        { "radioparadise_am", "Radio Paradise Relay", "AM-1520", RadioBand::am, "music relay", "Eastern clear-channel", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "Music on a wide old transmitter with obvious top-end loss.", 1520.0, 58.0, {{{ 0.0, 16.0 }, { 44.0, 70.0 }, { 82.0, 95.0 }}}, 3, 0.64, 0.24f }
+        { "missioncontrol_am_day", "Mission Control Daybook", "AM-1130", RadioBand::am, "talk relay", "Industrial belt", "http://ice2.somafm.com/missioncontrol-128-mp3", "https://somafm.com/missioncontrol/", "Another talk-heavy carrier adds mid-band density during the middle watch.", 1130.0, 46.0, {{{ 6.0, 40.0 }, { 56.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.66, 0.22f },
+        { "beatblender_am", "Beat Blender Carrier", "AM-1280", RadioBand::am, "music relay", "Warehouse district", "https://ice2.somafm.com/beatblender-128-mp3", "https://somafm.com/beatblender/", "Compressed rhythm and splatter make this AM music carrier feel dirty and loud.", 1280.0, 54.0, {{{ 30.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.55, 0.18f },
+        { "radioparadise_am", "Radio Paradise Relay", "AM-1520", RadioBand::am, "music relay", "Eastern clear-channel", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "Music on a wide old transmitter with obvious top-end loss.", 1520.0, 58.0, {{{ 0.0, 16.0 }, { 44.0, 70.0 }, { 82.0, 95.0 }}}, 3, 0.64, 0.24f },
+        { "radioparadise_am_clear", "Radio Paradise Clear", "AM-1610", RadioBand::am, "music relay", "Clear-channel fringe", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "A brighter clear-channel affiliate broadens the upper AM band late in the shift.", 1610.0, 50.0, {{{ 0.0, 26.0 }, { 52.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.57, 0.20f },
+        { "spacestation_am", "Space Station Relay", "AM-1690", RadioBand::am, "space music", "Fringe experimental", "http://ice6.somafm.com/spacestation-128-mp3", "https://somafm.com/spacestation/", "An odd fringe AM carrier fills the top of the band with distant celestial music.", 1690.0, 44.0, {{{ 20.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.49, 0.17f }
     };
 }
 
@@ -549,6 +561,10 @@ void MainComponent::loadBundledInternetRelays()
 
         if (assetKey.endsWith ("_am"))
             assetKey = assetKey.upToLastOccurrenceOf ("_am", false, false);
+
+        if (! relayDir.getChildFile (assetKey + ".mp3").existsAsFile()
+            && assetKey.containsChar ('_'))
+            assetKey = assetKey.upToFirstOccurrenceOf ("_", false, false);
 
         const auto mp3 = relayDir.getChildFile (assetKey + ".mp3");
 
@@ -794,6 +810,7 @@ void MainComponent::prepareToPlay (int, double sampleRate)
     phoneBellPhaseA = 0.0;
     phoneBellPhaseB = 0.0;
     phoneClapperPhase = 0.0;
+    phoneRingEnvelope = 0.0;
     lastRadarSweepTickTime = -1000.0;
     lastRadarDetectionTime = -1000.0;
     lastRadarIffTime = -1000.0;
@@ -894,6 +911,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     const auto nearRelayLock = juce::jlimit (0.0, 1.0, 1.0 - nearestRelayError / 0.70);
     const auto isAM = currentRadioBand == RadioBand::am;
     const auto isFM = currentRadioBand == RadioBand::fm;
+    const auto receiverMonitorGain = (float) juce::jlimit (0.0, 1.0, receiverGain);
     double recentTargetCount = 0.0;
     double recentHostileWeight = 0.0;
     double trackingStrength = 0.0;
@@ -1072,18 +1090,23 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
         const auto hum = std::sin (2.0 * pi * lineHumPhase) * (0.003 + jammerStrength * 0.01);
 
         sample += debugInternetRelaySolo ? 0.0f
-                                         : static_cast<float> (hiss + pinkBed + bed + roar + crackle + heterodyne + offTuneWhistle + motorboat + hum);
+                                         : static_cast<float> ((hiss + pinkBed + bed + roar + crackle + heterodyne + offTuneWhistle + motorboat + hum)
+                                                              * receiverMonitorGain);
 
         if (! debugInternetRelaySolo)
-            sample += static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012);
+            sample += static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012 * receiverMonitorGain);
 
         if (! debugInternetRelaySolo && phoneRinging)
         {
+            sample *= 0.34f;
             const auto ringTime = simulationTimeSeconds + (double) i / currentSampleRate;
             const auto cadencePhase = std::fmod (ringTime, 2.4);
-            const auto burstActive = cadencePhase < 0.24 || (cadencePhase > 0.34 && cadencePhase < 0.58);
-            const auto envelope = burstActive ? (float) (0.55 + 0.45 * std::sin (2.0 * pi * std::fmod (ringTime * 7.5, 1.0)))
-                                              : 0.0f;
+            const auto burstActive = cadencePhase < 0.20 || (cadencePhase > 0.28 && cadencePhase < 0.52);
+
+            if (burstActive)
+                phoneRingEnvelope = juce::jmin (1.0, phoneRingEnvelope + 0.12);
+            else
+                phoneRingEnvelope *= 0.9982;
 
             phoneBellPhaseA += 1290.0 / currentSampleRate;
             phoneBellPhaseB += 1715.0 / currentSampleRate;
@@ -1093,11 +1116,17 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
             if (phoneBellPhaseB >= 1.0) phoneBellPhaseB -= 1.0;
             if (phoneClapperPhase >= 1.0) phoneClapperPhase -= 1.0;
 
-            const auto bellA = std::sin (2.0 * pi * phoneBellPhaseA) * 0.075f;
-            const auto bellB = std::sin (2.0 * pi * phoneBellPhaseB) * 0.050f;
-            const auto clang = std::sin (2.0 * pi * phoneClapperPhase) > 0.82 ? 0.040f : 0.0f;
-            const auto bellNoise = noiseSample() * 0.006f;
-            sample += (bellA + bellB + clang + bellNoise) * envelope;
+            const auto bellA = std::sin (2.0 * pi * phoneBellPhaseA) * 0.20f;
+            const auto bellB = std::sin (2.0 * pi * phoneBellPhaseB) * 0.15f;
+            const auto bellC = std::sin (2.0 * pi * (phoneBellPhaseA * 0.51 + phoneBellPhaseB * 0.49)) * 0.11f;
+            const auto clang = std::sin (2.0 * pi * phoneClapperPhase) > 0.74 ? 0.18f : 0.0f;
+            const auto hammer = std::sin (2.0 * pi * 2200.0 * ringTime) * (burstActive ? 0.06f : 0.0f);
+            const auto bellNoise = noiseSample() * 0.015f;
+            sample += (bellA + bellB + bellC + clang + hammer + bellNoise) * (float) phoneRingEnvelope * 2.6f;
+        }
+        else
+        {
+            phoneRingEnvelope *= 0.996;
         }
 
         if (! debugInternetRelaySolo && leadStation != nullptr && currentSignalStrength > 0.16)
@@ -1136,18 +1165,18 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 voice = (float) ((carrier * 0.65 + formant * 0.22 + grit * 0.13) * envelope);
             }
 
-            sample += voice * (float) (0.05 + currentSignalStrength * 0.16);
-            sample += (float) ((currentSignalStrength - previousSignalStrength) * 0.08);
+            sample += voice * (float) ((0.05 + currentSignalStrength * 0.16) * receiverMonitorGain);
+            sample += (float) ((currentSignalStrength - previousSignalStrength) * 0.08 * receiverMonitorGain);
         }
         else if (! debugInternetRelaySolo)
         {
-            sample += (float) (std::sin (2.0 * pi * wowPhase * 6.0) * 0.02);
+            sample += (float) (std::sin (2.0 * pi * wowPhase * 6.0) * 0.02 * receiverMonitorGain);
         }
 
         if (! debugInternetRelaySolo)
         {
             const auto sweepPulse = std::sin (2.0 * pi * std::fmod (simulationTimeSeconds * 0.37 + i / currentSampleRate, 1.0));
-            sample += (float) (std::max (0.0, sweepPulse - 0.985) * 0.10);
+            sample += (float) (std::max (0.0, sweepPulse - 0.985) * 0.10 * receiverMonitorGain);
         }
 
         if (! debugInternetRelaySolo && activeVoiceBuffer != nullptr)
@@ -1161,7 +1190,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 const auto a = activeVoiceBuffer->getSample (0, sampleIndex);
                 const auto b = activeVoiceBuffer->getSample (0, nextIndex);
                 const auto voiceSample = juce::jmap (frac, a, b);
-                sample += voiceSample * activeVoiceGain * (0.35f + 0.55f * (float) currentSignalStrength);
+                sample += voiceSample * activeVoiceGain * (0.35f + 0.55f * (float) currentSignalStrength) * receiverMonitorGain;
                 activeVoicePosition += activeVoicePlaybackRate * ((double) activeVoiceSampleRate / currentSampleRate);
             }
             else
@@ -1220,7 +1249,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 const auto b = relay.buffer.getSample (0, nextIndex);
                 auto relaySample = juce::jmap (frac, a, b);
                 relaySample = std::tanh (relaySample * 1.45f);
-                sample += relaySample * (relay.gain * 1.05f);
+                sample += relaySample * (relay.gain * 1.05f) * receiverMonitorGain;
 
                 relay.playbackPosition += (double) relay.sampleRate / currentSampleRate;
 
@@ -1244,7 +1273,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 relaySample = std::tanh (relaySample * (1.6f + (float) jammerStrength * 0.6f));
                 relaySample *= (leadRelay->gain * 1.45f) * squelch * relayFlutter;
                 relaySample += noiseSample() * 0.0035f * (1.0f - squelch);
-                sample += relaySample;
+                sample += relaySample * receiverMonitorGain;
 
                 leadRelay->playbackPosition += (double) leadRelay->sampleRate / currentSampleRate;
 
@@ -1266,14 +1295,27 @@ void MainComponent::releaseResources()
 
 void MainComponent::paint (juce::Graphics& g)
 {
-    juce::ColourGradient bg (juce::Colour (0xff05080b), 0.0f, 0.0f,
-                             juce::Colour (0xff0a1014), 0.0f, (float) getHeight(), false);
-    bg.addColour (0.6, juce::Colour (0xff060c10));
+    const auto haze = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.18));
+    const auto surge = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.63));
+    juce::ColourGradient bg (juce::Colour::fromFloatRGBA (0.01f, 0.01f, 0.04f, 1.0f), 0.0f, 0.0f,
+                             juce::Colour::fromFloatRGBA (0.02f, 0.05f, 0.08f, 1.0f), 0.0f, (float) getHeight(), false);
+    bg.addColour (0.18, juce::Colour::fromFloatRGBA (0.24f, 0.04f + 0.05f * surge, 0.36f, 1.0f));
+    bg.addColour (0.48, juce::Colour::fromFloatRGBA (0.03f, 0.22f, 0.22f + 0.14f * haze, 1.0f));
+    bg.addColour (0.74, juce::Colour::fromFloatRGBA (0.18f, 0.08f, 0.04f + 0.08f * surge, 1.0f));
     g.setGradientFill (bg);
     g.fillAll();
 
+    g.setColour (juce::Colour::fromFloatRGBA (0.70f, 0.10f + 0.10f * haze, 1.0f, 0.32f));
+    g.fillEllipse ((float) getWidth() * -0.02f, (float) getHeight() * -0.04f, (float) getWidth() * 0.54f, (float) getHeight() * 0.60f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.04f, 0.72f, 0.56f + 0.12f * surge, 0.28f));
+    g.fillEllipse ((float) getWidth() * 0.46f, (float) getHeight() * -0.02f, (float) getWidth() * 0.46f, (float) getHeight() * 0.54f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.44f, 0.08f, 0.18f));
+    g.fillEllipse ((float) getWidth() * 0.26f, (float) getHeight() * 0.50f, (float) getWidth() * 0.56f, (float) getHeight() * 0.36f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.18f, 0.42f, 1.0f, 0.16f));
+    g.fillEllipse ((float) getWidth() * 0.70f, (float) getHeight() * 0.44f, (float) getWidth() * 0.24f, (float) getHeight() * 0.34f);
+
     auto bounds = getLocalBounds().reduced (18);
-    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.62f));
+    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.68f));
     bounds.removeFromTop (10);
     auto bottom = bounds;
 
@@ -1303,12 +1345,17 @@ void MainComponent::resized()
 void MainComponent::updateCustomControlLayout()
 {
     auto bounds = getLocalBounds().reduced (18);
-    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.62f));
+    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.68f));
     bounds.removeFromTop (10);
     auto bottom = bounds;
     auto shortwaveArea = top.removeFromLeft (top.proportionOfWidth (0.30f)).reduced (14, 12);
-
-    auto controls = shortwaveArea.removeFromBottom (124);
+    shortwaveArea.removeFromTop (40);
+    shortwaveArea.removeFromTop (10);
+    shortwaveArea.removeFromTop (42);
+    shortwaveArea.removeFromTop (10);
+    shortwaveArea.removeFromTop (196);
+    shortwaveArea.removeFromTop (10);
+    auto controls = shortwaveArea.reduced (10, 10);
     auto bandButtons = controls.removeFromTop (22);
     radioPowerButtonBounds = bandButtons.removeFromLeft (44);
     bandButtons.removeFromLeft (6);
@@ -1343,12 +1390,13 @@ void MainComponent::updateCustomControlLayout()
     callListeningButtonBounds = lineButtons;
 
     auto phoneArea = bottom.removeFromLeft (bottom.proportionOfWidth (0.30f)).reduced (0, 2);
-    auto phoneInner = phoneArea.reduced (16);
-    phoneInner.removeFromTop (26);
-    auto phoneBody = phoneInner.removeFromTop ((int) std::round (phoneInner.getHeight() * 0.85));
+    auto phoneInner = phoneArea.reduced (16, 14);
+    phoneInner.removeFromTop (24);
+    phoneInner.removeFromTop (6);
+    auto phoneBody = phoneInner;
     phoneBody.removeFromLeft (phoneBody.proportionOfWidth (0.34f));
-    auto phoneRight = phoneBody;
-    answerButtonBounds = phoneRight.removeFromBottom (42).reduced (4, 4);
+    auto phoneRight = phoneBody.reduced (12, 10);
+    answerButtonBounds = phoneRight.removeFromBottom (42).reduced (2, 2);
 }
 
 void MainComponent::mouseDown (const juce::MouseEvent& event)
@@ -1417,6 +1465,22 @@ void MainComponent::mouseDrag (const juce::MouseEvent& event)
         gainSlider.setValue (receiverGain, juce::dontSendNotification);
         repaint();
     }
+}
+
+void MainComponent::mouseWheelMove (const juce::MouseEvent& event, const juce::MouseWheelDetails& wheel)
+{
+    if (! radarReturnStripBounds.contains (event.getPosition()) || radarBlips.empty())
+        return;
+
+    const int step = std::abs (wheel.deltaY) > 0.01f ? (wheel.deltaY > 0.0f ? -1 : 1) : 0;
+
+    if (step == 0)
+        return;
+
+    const auto visibleRows = juce::jmax (1, (radarReturnStripBounds.reduced (14, 10).getHeight() - 20) / 24);
+    const auto maxScroll = juce::jmax (0, (int) radarBlips.size() - visibleRows);
+    radarReturnScrollOffset = juce::jlimit (0, maxScroll, radarReturnScrollOffset + step);
+    repaint (radarReturnStripBounds);
 }
 
 void MainComponent::mouseUp (const juce::MouseEvent&)
@@ -1668,8 +1732,10 @@ void MainComponent::updateSimulation (double dtSeconds)
 
                 radarBlips.push_back (line);
 
-                if (radarBlips.size() > 6)
+                if (radarBlips.size() > 32)
                     radarBlips.erase (radarBlips.begin());
+
+                radarReturnScrollOffset = 0;
             }
 
             return true;
@@ -2140,7 +2206,7 @@ void MainComponent::beginShiftScenario()
     stationFlavor = "Static, auroral hiss, and distant carrier whistles.";
     scheduleOutlook = scenario.tensionBias > 0.5 ? "Late-skip congestion"
                     : scenario.tensionBias > 0.3 ? "Forward drift on major nets"
-                    : scenario.scheduleShiftSeconds < 0.0 ? "Early-skip dominance"
+                    : scenario.scheduleShiftSeconds < 0.0 ? "Early-skip drift"
                                                          : "Nominal ionosphere";
     stationFeatureSummary = scenario.tensionBias > 0.5 ? "Dense multi-net traffic"
                          : scenario.tensionBias > 0.3 ? "Heavy repeat traffic"
@@ -2486,16 +2552,13 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
     tintPanel (g, area, overlayGreen (0.080f), 14.0f);
 
     auto inner = area.reduced (18);
-    auto header = inner.removeFromTop (42);
     auto dialArea = inner.removeFromTop (inner.getHeight() - 128);
     auto listArea = inner;
 
-    g.setColour (phosphor (0.92f));
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText ("PPI SCOPE // POLAR SECTOR", header, juce::Justification::centredLeft);
-
     const auto radius = (float) std::min (dialArea.getWidth(), dialArea.getHeight()) * 0.45f;
     const auto centre = dialArea.toFloat().getCentre();
+    const auto aura = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.9));
+    const auto phaseGlow = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 1.8));
 
     juce::ColourGradient crtGlow (juce::Colour (0xff082812), centre.x, centre.y,
                                   juce::Colour (0xff010201), centre.x, dialArea.getBottom(),
@@ -2503,6 +2566,16 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
     crtGlow.addColour (0.56, juce::Colour (0xff041008));
     g.setGradientFill (crtGlow);
     g.fillEllipse (centre.x - radius, centre.y - radius, radius * 2.0f, radius * 2.0f);
+
+    juce::ColourGradient halo (juce::Colour::fromFloatRGBA (0.20f + 0.18f * phaseGlow, 1.0f, 0.60f + 0.20f * aura, 0.22f + 0.12f * aura),
+                               centre.x, centre.y,
+                               juce::Colour::fromFloatRGBA (0.04f, 0.08f, 0.03f, 0.0f),
+                               centre.x + radius, centre.y + radius, true);
+    halo.addColour (0.25, juce::Colour::fromFloatRGBA (0.14f, 0.42f, 1.0f, 0.14f));
+    halo.addColour (0.45, juce::Colour::fromFloatRGBA (0.10f, 0.90f, 0.42f, 0.20f));
+    halo.addColour (0.68, juce::Colour::fromFloatRGBA (1.0f, 0.56f, 0.12f, 0.10f));
+    g.setGradientFill (halo);
+    g.fillEllipse (centre.x - radius * 1.20f, centre.y - radius * 1.20f, radius * 2.40f, radius * 2.40f);
 
     g.setColour (phosphor (0.08f));
     for (int y = dialArea.getY(); y < dialArea.getBottom(); y += 4)
@@ -2531,6 +2604,10 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
     g.setColour (phosphor (0.17f));
     g.fillPath (sweep);
 
+    g.setColour (juce::Colour::fromFloatRGBA (0.50f, 0.92f, 1.0f, 0.18f));
+    g.drawLine ({ centre, { centre.x + std::cos (sweepRadians) * radius, centre.y + std::sin (sweepRadians) * radius } }, 9.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.88f, 0.62f, 0.18f));
+    g.drawLine ({ centre, { centre.x + std::cos (sweepRadians) * radius, centre.y + std::sin (sweepRadians) * radius } }, 6.0f);
     g.setColour (phosphor (0.90f));
     g.drawLine ({ centre, { centre.x + std::cos (sweepRadians) * radius, centre.y + std::sin (sweepRadians) * radius } }, 2.1f);
 
@@ -2546,6 +2623,16 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
         const auto radians = juce::degreesToRadians ((float) contact.bearingDegrees - 90.0f);
         const auto point = juce::Point<float> { centre.x + std::cos (radians) * rr, centre.y + std::sin (radians) * rr };
 
+        g.setColour (juce::Colour::fromFloatRGBA (contact.hostile ? 1.0f : 0.62f,
+                                                  contact.hostile ? 0.25f : 1.0f,
+                                                  contact.hostile ? 0.35f : 0.82f,
+                                                  alpha * 0.22f));
+        g.fillEllipse (juce::Rectangle<float> (28.0f, 28.0f).withCentre (point));
+        g.setColour (juce::Colour::fromFloatRGBA (contact.hostile ? 1.0f : 0.30f,
+                                                  contact.hostile ? 0.52f : 0.72f,
+                                                  contact.hostile ? 0.18f : 1.0f,
+                                                  alpha * 0.14f));
+        g.fillEllipse (juce::Rectangle<float> (20.0f, 20.0f).withCentre (point));
         g.setColour (contact.hostile ? bunkerRed (alpha) : phosphor (0.35f + 0.5f * alpha));
         g.fillEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre (point));
         g.drawFittedText (contact.label, juce::Rectangle<int> ((int) point.x + 9, (int) point.y - 10, 120, 18),
@@ -2553,21 +2640,53 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
     }
 
     drawVectorPanel (g, listArea, 10.0f);
+    radarReturnStripBounds = listArea;
+    auto listInner = listArea.reduced (14, 10);
     g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
-    g.drawText ("RETURN STRIP", listArea.removeFromTop (28), juce::Justification::centredLeft);
+    g.drawText ("RETURN STRIP", listInner.removeFromTop (20), juce::Justification::centredLeft);
 
     g.setFont (juce::FontOptions (14.0f));
     g.setColour (phosphor (0.78f));
 
+    auto bodyArea = listInner;
+    const int rowHeight = 24;
+    const int visibleRows = juce::jmax (1, bodyArea.getHeight() / rowHeight);
+    const int maxScroll = juce::jmax (0, (int) radarBlips.size() - visibleRows);
+    radarReturnScrollOffset = juce::jlimit (0, maxScroll, radarReturnScrollOffset);
+
+    auto logArea = bodyArea;
+    auto scrollbarArea = logArea.removeFromRight (visibleRows < (int) radarBlips.size() ? 10 : 0);
+
+    if (! scrollbarArea.isEmpty())
+    {
+        g.setColour (phosphor (0.10f));
+        g.fillRoundedRectangle (scrollbarArea.toFloat(), 4.0f);
+
+        const auto thumbHeight = juce::jmax (22,
+                                             (int) std::round ((float) scrollbarArea.getHeight()
+                                                               * ((float) visibleRows / (float) juce::jmax (1, (int) radarBlips.size()))));
+        const auto thumbTravel = juce::jmax (0, scrollbarArea.getHeight() - thumbHeight);
+        const auto thumbY = scrollbarArea.getY()
+                          + (maxScroll > 0 ? (int) std::round ((float) thumbTravel
+                                                               * ((float) radarReturnScrollOffset / (float) maxScroll))
+                                           : 0);
+        g.setColour (phosphor (0.40f));
+        g.fillRoundedRectangle ((juce::Rectangle<int> (scrollbarArea.getX(), thumbY, scrollbarArea.getWidth(), thumbHeight)
+                                    .reduced (2, 1)).toFloat(), 3.0f);
+    }
+
     if (radarBlips.empty())
     {
-        g.drawText ("No fresh echoes.", listArea.reduced (6), juce::Justification::topLeft, true);
+        g.drawText ("No fresh echoes.", logArea, juce::Justification::centredLeft, true);
     }
     else
     {
-        for (const auto& blip : radarBlips)
-            g.drawText (blip, listArea.removeFromTop (18), juce::Justification::topLeft);
+        const int startIndex = juce::jmax (0, (int) radarBlips.size() - visibleRows - radarReturnScrollOffset);
+        const int endIndex = juce::jmin ((int) radarBlips.size(), startIndex + visibleRows);
+
+        for (int i = startIndex; i < endIndex; ++i)
+            g.drawText (radarBlips[(size_t) i], logArea.removeFromTop (rowHeight - 2), juce::Justification::centredLeft, true);
     }
 }
 
@@ -2579,30 +2698,21 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
     const auto bandMax = (float) getBandMaxFrequency();
     const auto bandLabel = getBandLabel();
 
-    auto inner = area.reduced (18);
-    auto title = inner.removeFromTop (42);
-    auto featureArea = inner.removeFromTop (36);
-    inner.removeFromTop (8);
-    auto meterArea = inner.removeFromTop (40);
-    inner.removeFromTop (8);
+    auto inner = area.reduced (18, 14);
+    auto featureArea = inner.removeFromTop (40);
+    inner.removeFromTop (10);
+    auto meterArea = inner.removeFromTop (42);
+    inner.removeFromTop (10);
     auto spectrumArea = inner.removeFromTop (196);
-    inner.removeFromTop (8);
-    auto controlsArea = inner.removeFromBottom (124);
-    inner.removeFromBottom (8);
-    auto stationArea = inner;
-
-    g.setColour (phosphor (0.92f));
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText (bandLabel + " RECEIVER", title, juce::Justification::centredLeft);
+    inner.removeFromTop (10);
+    auto controlsArea = inner;
 
     drawVectorPanel (g, featureArea, 10.0f);
     drawVectorPanel (g, meterArea, 10.0f);
     drawVectorPanel (g, spectrumArea, 10.0f);
-    drawVectorPanel (g, stationArea, 10.0f);
 
-    g.setColour (phosphor (0.84f));
-    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText ("NET", featureArea.removeFromTop (18), juce::Justification::centredLeft);
+    auto featureInner = featureArea.reduced (14, 8);
+    featureInner.removeFromTop (2);
     g.setColour (juce::Colours::white.withAlpha (0.82f));
     g.setFont (juce::FontOptions (13.0f));
     auto featureLine = stationFeatureSummary + "  //  " + relayFeatureSummary;
@@ -2610,32 +2720,38 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
     if (debugInternetRelaySolo)
         featureLine << "  //  RELAY SOLO";
 
-    g.drawText (featureLine, featureArea.removeFromTop (16), juce::Justification::topLeft);
-    g.drawFittedText (scheduleOutlook, featureArea.reduced (2), juce::Justification::centredRight, 1);
+    g.drawFittedText (featureLine, featureInner.removeFromTop (16), juce::Justification::centredLeft, 1);
 
-    g.setColour (phosphor (0.84f));
-    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText ("LOCK", meterArea.removeFromTop (18), juce::Justification::centredLeft);
-
-    auto bar = meterArea.reduced (12, 6).withTrimmedTop (4);
+    auto meterInner = meterArea.reduced (14, 8);
+    const int barHeight = 14;
+    const int stackHeight = barHeight;
+    auto stackArea = juce::Rectangle<int> (meterInner.getX(),
+                                           meterInner.getY() + (meterInner.getHeight() - stackHeight) / 2,
+                                           meterInner.getWidth(),
+                                           stackHeight);
+    auto bar = stackArea.removeFromTop (barHeight).reduced (2, 0);
     g.setColour (juce::Colour (0xff020302));
     g.fillRoundedRectangle (bar.toFloat(), 6.0f);
     g.setColour (phosphor (0.98f));
     g.fillRoundedRectangle (bar.withWidth ((int) std::round (bar.getWidth() * currentSignalStrength)).toFloat(), 6.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.72f));
-    g.setFont (juce::FontOptions (12.5f));
-    g.drawText ("S " + juce::String (currentStaticLevel, 2) + "  J " + juce::String (jammerStrength, 2),
-                meterArea.removeFromBottom (16), juce::Justification::centredRight);
-
-    g.setColour (phosphor (0.84f));
-    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("SPECTRUM", spectrumArea.removeFromTop (22), juce::Justification::centredLeft);
 
     auto plotArea = spectrumArea.reduced (10, 6);
-    plotArea.removeFromTop (8);
     auto footerArea = plotArea.removeFromBottom (18);
+    const auto reducedPlotHeight = (int) std::round ((double) plotArea.getHeight() * 0.95);
+    plotArea = juce::Rectangle<int> (plotArea.getX(), plotArea.getY(), plotArea.getWidth(), reducedPlotHeight);
+    const auto spectrumPulse = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 1.4));
+    const auto chroma = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 2.1));
 
     g.setColour (juce::Colours::white.withAlpha (0.05f));
+    g.fillRoundedRectangle (plotArea.toFloat(), 6.0f);
+    juce::ColourGradient spectrumWash (juce::Colour::fromFloatRGBA (0.10f, 0.28f, 0.30f + 0.12f * spectrumPulse, 0.20f),
+                                       (float) plotArea.getX(), (float) plotArea.getY(),
+                                       juce::Colour::fromFloatRGBA (0.36f, 0.10f + 0.10f * chroma, 0.18f, 0.18f),
+                                       (float) plotArea.getRight(), (float) plotArea.getBottom(), false);
+    spectrumWash.addColour (0.25, juce::Colour::fromFloatRGBA (0.22f, 0.12f, 0.82f, 0.12f));
+    spectrumWash.addColour (0.5, juce::Colour::fromFloatRGBA (0.42f, 0.26f, 0.06f, 0.16f));
+    spectrumWash.addColour (0.76, juce::Colour::fromFloatRGBA (0.08f, 0.62f, 0.44f, 0.12f));
+    g.setGradientFill (spectrumWash);
     g.fillRoundedRectangle (plotArea.toFloat(), 6.0f);
     g.setColour (phosphor (0.08f));
 
@@ -2724,8 +2840,12 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
             noiseFloor.lineTo (x, y);
     }
 
-    g.setColour (overlayAmber (0.82f));
-    g.strokePath (noiseFloor, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.36f + 0.18f * chroma, 0.90f, 0.18f));
+    g.strokePath (noiseFloor, juce::PathStrokeType (10.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.78f, 0.22f, 0.28f));
+    g.strokePath (noiseFloor, juce::PathStrokeType (6.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.54f + 0.18f * spectrumPulse, 0.12f, 0.98f));
+    g.strokePath (noiseFloor, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     for (const auto& station : stations)
     {
@@ -2736,6 +2856,10 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
                                  + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz);
         const auto x = juce::jmap (liveFrequency, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
         const auto peakHeight = station.active ? 0.72f : 0.38f;
+        g.setColour (juce::Colour::fromFloatRGBA (1.0f, 1.0f, 1.0f, station.active ? 0.22f : 0.08f));
+        g.drawVerticalLine ((int) x,
+                            juce::jmap (peakHeight, 0.0f, 1.0f, (float) plotArea.getBottom(), (float) plotArea.getY() + 8.0f),
+                            (float) plotArea.getBottom());
         g.setColour (station.faction == "friendly" ? overlayGreen (0.85f)
                      : station.faction == "rival" ? bunkerRed (0.80f)
                                                   : phosphor (0.80f));
@@ -2758,6 +2882,10 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
                                                      (float) plotArea.getY() + 18.0f,
                                                      halfWidth * 2.0f,
                                                      (float) plotArea.getHeight() - 34.0f);
+            g.setColour (juce::Colour::fromFloatRGBA (0.70f, 0.26f + 0.18f * spectrumPulse, 1.0f, relay.active ? 0.16f : 0.06f));
+            g.fillRoundedRectangle (relayBand.expanded (10.0f, 6.0f), 8.0f);
+            g.setColour (juce::Colour::fromFloatRGBA (0.16f, 1.0f, 0.82f, relay.active ? 0.10f : 0.03f));
+            g.fillRoundedRectangle (relayBand.expanded (4.0f, 2.0f), 6.0f);
             g.setColour (relay.active ? (relay.loaded ? overlayBlue (0.18f) : overlayBlue (0.08f))
                                       : overlayBlue (0.04f));
             g.fillRoundedRectangle (relayBand, 4.0f);
@@ -2780,107 +2908,8 @@ void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area
                     + " " + (currentRadioBand == RadioBand::am ? "kHz" : "Mc"),
                       footerArea, juce::Justification::centred, 1);
 
-    g.setColour (phosphor (0.84f));
-    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("BAND BOARD", stationArea.removeFromTop (22), juce::Justification::centredLeft);
-    g.setFont (juce::FontOptions (12.5f));
-
-    g.setColour (juce::Colours::white.withAlpha (0.72f));
-    g.drawText (factionMemorySummary, stationArea.removeFromTop (18), juce::Justification::topLeft);
-    g.setColour (phosphor (0.84f));
-
-    {
-        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
-
-        for (const auto& relay : internetRelays)
-        {
-            if (relay.band != currentRadioBand)
-                continue;
-
-            juce::String windows;
-
-            for (int i = 0; i < relay.scheduleWindowCount; ++i)
-            {
-                if (i > 0)
-                    windows << "  ";
-
-                windows << formatWindow (relay.scheduleWindows[(size_t) i].first,
-                                         relay.scheduleWindows[(size_t) i].second);
-            }
-
-            juce::String line;
-            line << relay.callSign << "  " << juce::String (relay.spectralFrequencyMHz, currentRadioBand == RadioBand::am ? 0 : 2)
-                 << " " << (currentRadioBand == RadioBand::am ? "kHz" : "Mc") << "  " << relay.name;
-            g.drawText (line, stationArea.removeFromTop (18), juce::Justification::topLeft);
-            g.setColour (juce::Colours::white.withAlpha (0.60f));
-            g.drawText (relay.region + "  //  " + relay.style + "  //  src " + juce::String (relay.reliability, 2),
-                        stationArea.removeFromTop (16), juce::Justification::topLeft);
-            g.drawText ("sched " + windows + (relay.active ? "  hot" : "  quiet") + "  //  " + relay.status,
-                        stationArea.removeFromTop (16), juce::Justification::topLeft);
-            g.setColour (phosphor (0.84f));
-
-            if (stationArea.getHeight() < 34)
-                break;
-        }
-    }
-
-    if (currentRadioBand == RadioBand::shortwave)
-    {
-        const auto scenarioElapsed = std::fmod (simulationTimeSeconds, 95.0);
-        const auto& scenario = scenarios[(size_t) currentScenarioIndex];
-        const auto dayDrift = ((shiftIndex - 1) % 4 - 1.5) * 1.8;
-        const auto tensionDrift = scenario.tensionBias * 6.5;
-
-        for (const auto& station : stations)
-        {
-            const auto liveFrequency = station.baseFrequencyMHz
-                                     + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz;
-
-            juce::String windows;
-            bool onAirNow = false;
-
-            for (int i = 0; i < station.scheduleWindowCount; ++i)
-            {
-                const auto [baseStartTime, baseEndTime] = station.scheduleWindows[(size_t) i];
-                const auto stationBias = (station.reliability > 0.7 ? -0.8 : 1.2) + station.driftPhase;
-                auto startTime = baseStartTime + scenario.scheduleShiftSeconds + dayDrift + stationBias;
-                auto endTime = baseEndTime + scenario.scheduleShiftSeconds + dayDrift + stationBias + tensionDrift;
-
-                startTime = juce::jlimit (0.0, 92.0, startTime);
-                endTime = juce::jlimit (startTime + 1.5, 94.0, endTime);
-
-                if (i > 0)
-                    windows << "  ";
-
-                windows << formatWindow (startTime, endTime);
-
-                if (scenarioElapsed >= startTime && scenarioElapsed <= endTime)
-                    onAirNow = true;
-            }
-
-            juce::String line;
-            line << station.name << "  " << juce::String (liveFrequency, 2)
-                 << " Mc  src " << juce::String (station.reliability, 2)
-                 << "  file " << juce::String (station.memoryTrust, 2)
-                 << "  " << station.faction.toUpperCase()
-                 << "  " << station.style;
-            g.drawText (line, stationArea.removeFromTop (18), juce::Justification::topLeft);
-
-            g.setColour (onAirNow ? phosphor (0.82f) : juce::Colours::white.withAlpha (0.55f));
-            g.drawText ("sched " + windows + (onAirNow ? "  hot" : ""), stationArea.removeFromTop (16), juce::Justification::topLeft);
-            g.drawText ("file T:" + juce::String (station.truthfulReports)
-                        + "  D:" + juce::String (station.deceptiveReports)
-                        + "  A:" + juce::String (station.ambiguousReports),
-                        stationArea.removeFromTop (16), juce::Justification::topLeft);
-            g.setColour (phosphor (0.84f));
-
-            if (stationArea.getHeight() < 34)
-                break;
-        }
-    }
-
     drawVectorPanel (g, controlsArea, 10.0f);
-    auto controlInner = controlsArea.reduced (8);
+    auto controlInner = controlsArea.reduced (10, 10);
     auto bandRow = controlInner.removeFromTop (22);
     drawPixelButton (g, bandRow.removeFromLeft (44), radioPoweredOn ? "ON" : "OFF", radioPoweredOn ? overlayGreen (0.95f) : bunkerRed (0.90f));
     bandRow.removeFromLeft (6);
@@ -2925,11 +2954,11 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
     drawVectorPanel (g, area, 12.0f);
     tintPanel (g, area, overlayAmber (0.075f), 12.0f);
 
-    auto inner = area.reduced (16);
-    auto topRow = inner.removeFromTop (104);
-    inner.removeFromTop (8);
+    auto inner = area.reduced (16, 14);
+    auto topRow = inner.removeFromTop (108);
+    inner.removeFromTop (10);
     auto notebookArea = inner.removeFromTop (140);
-    inner.removeFromTop (8);
+    inner.removeFromTop (10);
     auto logs = inner;
 
     auto padArea = topRow.removeFromLeft (topRow.proportionOfWidth (0.46f));
@@ -2941,35 +2970,35 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
     drawVectorPanel (g, notebookArea, 10.0f);
     drawVectorPanel (g, logs, 10.0f);
 
-    g.setColour (phosphor (0.88f));
-    g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawText ("PAD LOCKER", area.removeFromTop (32), juce::Justification::centredTop);
-
+    auto padInner = padArea.reduced (14, 10);
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText ("Issue " + juce::String (dayIndex) + "  pad " + groupDigits (dayPad), padArea.removeFromTop (24), juce::Justification::centredLeft);
+    g.drawText ("Issue " + juce::String (dayIndex) + "  pad " + groupDigits (dayPad), padInner.removeFromTop (20), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
-    g.drawText ("Sheet " + decodedSummary, padArea.removeFromTop (24).reduced (0, 2), juce::Justification::topLeft, true);
-    g.drawText ("Read " + trafficSummary, padArea.removeFromTop (22).reduced (0, 2), juce::Justification::topLeft, true);
-    g.drawText ("Board " + outcomeBanner, padArea.reduced (0, 2), juce::Justification::topLeft, true);
+    g.drawText ("Sheet " + decodedSummary, padInner.removeFromTop (22), juce::Justification::topLeft, true);
+    g.drawText ("Read " + trafficSummary, padInner.removeFromTop (22), juce::Justification::topLeft, true);
+    g.drawText ("Board " + outcomeBanner, padInner, juce::Justification::topLeft, true);
 
+    auto copyInner = copyArea.reduced (14, 10);
     g.setColour (phosphor (0.84f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
-    g.drawText ("COPY SHEET", copyArea.removeFromTop (24), juce::Justification::centredLeft);
+    g.drawText ("COPY SHEET", copyInner.removeFromTop (20), juce::Justification::centredLeft);
     g.setColour (juce::Colours::white.withAlpha (0.84f));
     g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
-    g.drawText (tunedStationName, copyArea.removeFromTop (20), juce::Justification::topLeft);
+    g.drawFittedText (tunedStationName, copyInner.removeFromTop (18), juce::Justification::centredLeft, 1);
     g.setFont (juce::FontOptions (13.5f));
-    g.drawFittedText (stationFlavor, copyArea.removeFromTop (30), juce::Justification::topLeft, 2);
+    g.drawFittedText (stationFlavor, copyInner.removeFromTop (30), juce::Justification::topLeft, 2);
     g.setColour (phosphor (0.98f));
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawFittedText (tunedTranscript, copyArea.reduced (6), juce::Justification::centred, 3);
+    g.drawFittedText (tunedTranscript, copyInner.reduced (2, 2), juce::Justification::centred, 3);
 
+    auto notebookInner = notebookArea.reduced (14, 10);
     g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
-    g.drawText ("FREQUENCY BOOK", notebookArea.removeFromTop (24), juce::Justification::centredLeft);
+    g.drawText ("FREQUENCY BOOK", notebookInner.removeFromTop (20), juce::Justification::centredLeft);
     g.setColour (juce::Colours::white.withAlpha (0.82f));
     g.setFont (juce::FontOptions (13.5f));
-    g.drawText (notebookSummary, notebookArea.removeFromTop (20), juce::Justification::topLeft);
+    g.drawText (notebookSummary, notebookInner.removeFromTop (18), juce::Justification::topLeft);
+    notebookInner.removeFromTop (6);
 
     for (const auto& entry : notebookEntries)
     {
@@ -2985,7 +3014,7 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
              << " Mc  "
              << entry.faction.toUpperCase();
 
-        g.drawText (line, notebookArea.removeFromTop (18), juce::Justification::topLeft);
+        g.drawFittedText (line, notebookInner.removeFromTop (18), juce::Justification::centredLeft, 1);
 
         if (entry.latestDecoded.isNotEmpty())
         {
@@ -2994,20 +3023,23 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
             if (entry.repeatCount > 1)
                 detail << "  x" << juce::String (entry.repeatCount);
 
-            g.drawText (detail, notebookArea.removeFromTop (16), juce::Justification::topLeft);
+            g.drawFittedText (detail, notebookInner.removeFromTop (16), juce::Justification::centredLeft, 1);
         }
 
-        if (notebookArea.getHeight() < 18)
+        notebookInner.removeFromTop (4);
+
+        if (notebookInner.getHeight() < 18)
             break;
     }
 
+    auto logsInner = logs.reduced (14, 10);
     g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
-    g.drawText ("WATCH LOG", logs.removeFromTop (24), juce::Justification::centredLeft);
+    g.drawText ("WATCH LOG", logsInner.removeFromTop (20), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
 
     for (const auto& line : eventLog)
-        g.drawText (line, logs.removeFromTop (18), juce::Justification::topLeft);
+        g.drawText (line, logsInner.removeFromTop (18), juce::Justification::topLeft);
 }
 
 void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
@@ -3015,11 +3047,7 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     drawVectorPanel (g, area, 12.0f);
     tintPanel (g, area, overlayRed (0.070f), 12.0f);
 
-    auto inner = area.reduced (16);
-
-    g.setColour (phosphor (0.88f));
-    g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawText ("ALERT PANEL", inner.removeFromTop (30), juce::Justification::centredLeft);
+    auto inner = area.reduced (16, 14);
 
     const juce::String alertText = alertLevel == 0 ? "WHITE"
                                   : alertLevel == 1 ? "AMBER"
@@ -3027,51 +3055,58 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     const auto alertColour = phosphor (alertLevel == 0 ? 0.58f : alertLevel == 1 ? 0.80f : 1.0f);
 
     g.setColour (vectrexBg());
-    auto banner = inner.removeFromTop (62);
+    auto banner = inner.removeFromTop (58);
     g.fillRoundedRectangle (banner.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (banner.toFloat(), 10.0f, 1.1f);
+    auto bannerInner = banner.reduced (16, 10);
     g.setColour (alertColour);
     g.setFont (juce::FontOptions (28.0f, juce::Font::bold));
-    g.drawText (alertText, banner.removeFromLeft (160), juce::Justification::centred);
+    g.drawText (alertText, bannerInner.removeFromLeft (140), juce::Justification::centredLeft);
     g.setColour (phosphor (0.78f));
     g.setFont (juce::FontOptions (14.0f));
-    g.drawFittedText (shiftClockText + "   index " + juce::String (score), banner.reduced (8), juce::Justification::centredRight, 1);
+    g.drawFittedText (shiftClockText + "   index " + juce::String (score), bannerInner, juce::Justification::centredRight, 1);
 
+    inner.removeFromTop (10);
     g.setColour (vectrexBg());
     auto objectiveArea = inner.removeFromTop (88);
     g.fillRoundedRectangle (objectiveArea.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (objectiveArea.toFloat(), 10.0f, 1.1f);
+    auto objectiveInner = objectiveArea.reduced (14, 10);
     g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("TASKING", objectiveArea.removeFromTop (22), juce::Justification::centredLeft);
+    g.drawText ("TASKING", objectiveInner.removeFromTop (18), juce::Justification::centredLeft);
     g.setColour (phosphor (0.76f));
     g.setFont (juce::FontOptions (14.0f));
-    g.drawFittedText (currentObjective, objectiveArea.removeFromTop (40).reduced (2), juce::Justification::topLeft, 2);
-    g.drawFittedText (bunkerStatus, objectiveArea.reduced (2), juce::Justification::topLeft, 2);
+    g.drawFittedText (currentObjective, objectiveInner.removeFromTop (42), juce::Justification::topLeft, 2);
+    g.drawFittedText (bunkerStatus, objectiveInner, juce::Justification::topLeft, 2);
 
+    inner.removeFromTop (10);
     auto scoreArea = inner.removeFromTop (78);
     g.setColour (vectrexBg());
     g.fillRoundedRectangle (scoreArea.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (scoreArea.toFloat(), 10.0f, 1.1f);
+    auto scoreInner = scoreArea.reduced (14, 10);
     g.setColour (shiftResolved ? phosphor (shiftWin ? 0.88f : 0.62f) : phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("WATCH FILE", scoreArea.removeFromTop (22), juce::Justification::centredLeft);
+    g.drawText ("WATCH FILE", scoreInner.removeFromTop (18), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
     g.setColour (phosphor (0.76f));
-    g.drawText ("clean watches " + juce::String (successfulShifts), scoreArea.removeFromTop (18), juce::Justification::topLeft);
-    g.drawText ("bad watches " + juce::String (failedShifts), scoreArea.removeFromTop (18), juce::Justification::topLeft);
-    g.drawText (shiftResolved ? "board settled" : "board live", scoreArea, juce::Justification::topLeft, true);
+    g.drawText ("clean watches " + juce::String (successfulShifts), scoreInner.removeFromTop (16), juce::Justification::topLeft);
+    g.drawText ("bad watches " + juce::String (failedShifts), scoreInner.removeFromTop (16), juce::Justification::topLeft);
+    g.drawText (shiftResolved ? "board settled" : "board live", scoreInner, juce::Justification::topLeft, true);
 
+    inner.removeFromTop (10);
     g.setColour (vectrexBg());
     g.fillRoundedRectangle (inner.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (inner.toFloat(), 10.0f, 1.1f);
+    auto trackInner = inner.reduced (14, 10);
     g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("TRACK FILE", inner.removeFromTop (22), juce::Justification::centredLeft);
+    g.drawText ("TRACK FILE", trackInner.removeFromTop (18), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
 
     for (const auto& contact : contacts)
@@ -3083,7 +3118,7 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
              << juce::String ((int) std::round (contact.distanceKm))
              << " KM  "
              << contact.kind;
-        g.drawText (line, inner.removeFromTop (18), juce::Justification::topLeft);
+        g.drawText (line, trackInner.removeFromTop (18), juce::Justification::topLeft);
     }
 }
 
@@ -3092,9 +3127,10 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     drawVectorPanel (g, area, 12.0f);
     tintPanel (g, area, overlayBlue (0.075f), 12.0f);
 
-    auto inner = area.reduced (16);
-    auto header = inner.removeFromTop (26);
-    auto body = inner.removeFromTop ((int) std::round (inner.getHeight() * 0.85));
+    auto inner = area.reduced (16, 14);
+    auto header = inner.removeFromTop (24);
+    inner.removeFromTop (6);
+    auto body = inner;
 
     g.setColour (phosphor (0.94f));
     g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
@@ -3106,7 +3142,7 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     drawVectorPanel (g, left, 10.0f);
     drawVectorPanel (g, right, 10.0f);
 
-    auto handset = left.reduced (12);
+    auto handset = left.reduced (12, 14);
     g.setColour (phoneRinging ? phosphor (0.92f) : phosphor (0.35f));
     g.fillRoundedRectangle (handset.removeFromTop (20).toFloat(), 8.0f);
     handset.removeFromTop (10);
@@ -3121,16 +3157,19 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     g.drawFittedText (phoneRinging ? "RINGING" : phoneAnswered ? "CONNECTED" : "IDLE",
                       left.removeFromBottom (22), juce::Justification::centred, 1);
 
+    auto rightInner = right.reduced (12, 10);
     g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText (phoneCaller, right.removeFromTop (20), juce::Justification::topLeft);
+    g.drawFittedText (phoneCaller, rightInner.removeFromTop (18), juce::Justification::centredLeft, 1);
     g.setColour (phosphor (0.78f));
-    g.setFont (juce::FontOptions (13.5f));
-    g.drawFittedText (phoneStatus, right.removeFromTop (22), juce::Justification::topLeft, 1);
-    g.drawText (outboundStatus, right.removeFromTop (16), juce::Justification::topLeft);
-    auto answerArea = right.removeFromBottom (42).reduced (4, 4);
-    auto transcriptArea = right.reduced (0, 2);
-    g.drawFittedText (phoneTranscript, transcriptArea, juce::Justification::topLeft, 4);
+    g.setFont (juce::FontOptions (12.5f));
+    g.drawFittedText (phoneStatus, rightInner.removeFromTop (17), juce::Justification::centredLeft, 1);
+    g.drawFittedText (outboundStatus, rightInner.removeFromTop (17), juce::Justification::centredLeft, 1);
+    rightInner.removeFromTop (6);
+    auto answerArea = rightInner.removeFromBottom (42).reduced (2, 2);
+    auto transcriptArea = rightInner;
+    g.setFont (juce::FontOptions (11.5f));
+    g.drawFittedText (phoneTranscript, transcriptArea, juce::Justification::topLeft, 8, 0.82f);
 
     const auto answerColour = phoneRinging ? amber (0.95f) : wireAccent().withAlpha (0.78f);
     drawPixelButton (g, answerArea, phoneRinging ? "ANSWER PHONE" : "LIFT HANDSET", answerColour);
@@ -3141,6 +3180,24 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
 void MainComponent::paintOverlay (juce::Graphics& g)
 {
     const auto bounds = g.getClipBounds();
+    const auto shimmer = 0.5f + 0.5f * std::sin ((float) (simulationTimeSeconds * 0.6));
+
+    g.setColour (juce::Colour::fromFloatRGBA (0.36f, 0.10f + 0.06f * shimmer, 0.80f, 0.10f));
+    g.fillEllipse ((float) bounds.getX() + bounds.getWidth() * 0.04f,
+                   (float) bounds.getY() + bounds.getHeight() * 0.10f,
+                   bounds.getWidth() * 0.30f,
+                   bounds.getHeight() * 0.60f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.08f, 0.46f, 0.32f + 0.12f * shimmer, 0.09f));
+    g.fillEllipse ((float) bounds.getRight() - bounds.getWidth() * 0.34f,
+                   (float) bounds.getY() + bounds.getHeight() * 0.14f,
+                   bounds.getWidth() * 0.28f,
+                   bounds.getHeight() * 0.52f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.46f, 0.10f, 0.06f));
+    g.fillEllipse ((float) bounds.getX() + bounds.getWidth() * 0.28f,
+                   (float) bounds.getBottom() - bounds.getHeight() * 0.28f,
+                   bounds.getWidth() * 0.34f,
+                   bounds.getHeight() * 0.20f);
+
     g.setColour (juce::Colours::white.withAlpha (0.025f));
     for (int y = bounds.getY() + 14; y < bounds.getBottom() - 14; y += 4)
         g.fillRect (bounds.getX() + 14, y, bounds.getWidth() - 28, 1);

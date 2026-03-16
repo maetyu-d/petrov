@@ -18,6 +18,7 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
     bool keyPressed (const juce::KeyPress& key) override;
 
     void prepareToPlay (int samplesPerBlockExpected, double sampleRate) override;
@@ -138,6 +139,7 @@ private:
     double phoneBellPhaseA = 0.0;
     double phoneBellPhaseB = 0.0;
     double phoneClapperPhase = 0.0;
+    double phoneRingEnvelope = 0.0;
     double lastRadarSweepTickTime = -1000.0;
     double lastRadarDetectionTime = -1000.0;
     double lastRadarIffTime = -1000.0;
@@ -210,6 +212,8 @@ private:
     juce::Rectangle<int> answerButtonBounds;
     juce::Rectangle<int> callCommandButtonBounds;
     juce::Rectangle<int> callListeningButtonBounds;
+    juce::Rectangle<int> radarReturnStripBounds;
+    int radarReturnScrollOffset = 0;
     enum class DragTarget { none, tuning, gain };
     DragTarget activeDragTarget = DragTarget::none;
     enum class RadioBand { shortwave = 0, am = 1, fm = 2 };
