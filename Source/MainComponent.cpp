@@ -912,6 +912,12 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     const auto isAM = currentRadioBand == RadioBand::am;
     const auto isFM = currentRadioBand == RadioBand::fm;
     const auto receiverMonitorGain = (float) juce::jlimit (0.0, 1.0, receiverGain);
+    constexpr float selectedViewGain = 1.9952623f; // +6 dB
+    constexpr float backgroundViewGain = 0.42f;
+    const auto forwardFocused = facingDirection == FacingDirection::forward;
+    const auto rightFocused = facingDirection == FacingDirection::right;
+    const auto backFocused = facingDirection == FacingDirection::back;
+    const auto leftFocused = facingDirection == FacingDirection::left;
     double recentTargetCount = 0.0;
     double recentHostileWeight = 0.0;
     double trackingStrength = 0.0;
@@ -935,6 +941,18 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     for (int i = 0; i < bufferToFill.numSamples; ++i)
     {
         float sample = 0.0f;
+        auto mixViewLayer = [&sample] (float layer, bool focused, float& lowpassState)
+        {
+            if (focused)
+            {
+                sample += layer * selectedViewGain;
+                return;
+            }
+
+            lowpassState += 0.075f * (layer - lowpassState);
+            sample += lowpassState * backgroundViewGain;
+        };
+
         const auto whiteRadar = noiseSample();
         const auto whiteRadar2 = noiseSample();
 
@@ -977,8 +995,78 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
             alarm = std::sin ((float) (2.0 * pi * 880.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * cadence * 0.06f;
         }
 
+        const auto blastDoorMotion = std::abs (blastDoorTargetAmount - blastDoorOpenAmount);
+        blastDoorGrindPhaseA += (36.0 + blastDoorOpenAmount * 8.0) / currentSampleRate;
+        blastDoorGrindPhaseB += (92.0 + blastDoorOpenAmount * 20.0) / currentSampleRate;
+        fridgeHumPhase += 62.0 / currentSampleRate;
+        fridgeLightPhase += (120.0 + fridgeOpenAmount * 40.0) / currentSampleRate;
+        fridgeLightFlutterPhase += (2.6 + fridgeOpenAmount * 5.2) / currentSampleRate;
+
+        if (blastDoorGrindPhaseA >= 1.0) blastDoorGrindPhaseA -= 1.0;
+        if (blastDoorGrindPhaseB >= 1.0) blastDoorGrindPhaseB -= 1.0;
+        if (fridgeHumPhase >= 1.0) fridgeHumPhase -= 1.0;
+        if (fridgeLightPhase >= 1.0) fridgeLightPhase -= 1.0;
+        if (fridgeLightFlutterPhase >= 1.0) fridgeLightFlutterPhase -= 1.0;
+
+        auto blastDoorGrind = 0.0f;
+
+        if (blastDoorMotion > 0.002)
+        {
+            blastDoorRattleState = 0.94 * blastDoorRattleState + noiseSample() * 0.08;
+            const auto gear = std::sin ((float) (2.0 * pi * blastDoorGrindPhaseA)) * 0.10f;
+            const auto motorWhine = std::sin ((float) (2.0 * pi * blastDoorGrindPhaseB)) * 0.05f;
+            const auto scrape = std::tanh ((float) blastDoorRattleState * 2.8f) * 0.09f;
+            blastDoorGrind = (gear + motorWhine + scrape) * 1.6f;
+        }
+        else
+        {
+            blastDoorRattleState *= 0.95;
+        }
+
+        fridgeRattleState = 0.992 * fridgeRattleState + noiseSample() * (0.02 + fridgeOpenAmount * 0.04);
+        const auto fridgeHum = (std::sin ((float) (2.0 * pi * fridgeHumPhase))
+                              + 0.38f * std::sin ((float) (2.0 * pi * fridgeHumPhase * 2.0)))
+                             * (0.010f + (float) fridgeOpenAmount * 0.016f);
+        const auto fridgeFlutter = 0.55f + 0.45f * std::sin ((float) (2.0 * pi * fridgeLightFlutterPhase));
+        const auto fridgeLampBuzz = std::sin ((float) (2.0 * pi * fridgeLightPhase))
+                                  * (0.0015f + (float) fridgeOpenAmount * 0.010f)
+                                  * (0.35f + 0.65f * fridgeFlutter);
+        const auto fridgeLampFlicker = std::tanh ((float) fridgeRattleState * 3.0f)
+                                     * (0.0008f + (float) fridgeOpenAmount * 0.008f)
+                                     * (0.25f + 0.75f * std::abs (std::sin ((float) (2.0 * pi * fridgeLightFlutterPhase * 1.7))));
+        const auto fridgeTone = fridgeHum + fridgeLampBuzz + fridgeLampFlicker;
+        toiletFlushPhase += (320.0 + toiletFlushEnvelope * 180.0) / currentSampleRate;
+        if (toiletFlushPhase >= 1.0) toiletFlushPhase -= 1.0;
+        toiletFlushEnvelope *= 0.9965;
+        const auto toiletFlushNoise = noiseSample() * (float) toiletFlushEnvelope * 0.20f;
+        const auto toiletFlushGurgle = std::sin ((float) (2.0 * pi * toiletFlushPhase))
+                                     * (0.05f + 0.04f * (float) toiletFlushEnvelope);
+        const auto toiletFlushTone = (toiletFlushNoise + toiletFlushGurgle) * (float) juce::jlimit (0.0, 1.0, toiletFlushEnvelope * 1.2);
+        const auto outdoorBird = std::sin ((float) (2.0 * pi * (0.9 * (simulationTimeSeconds + (double) i / currentSampleRate)))) > 0.92f
+                                   ? std::sin ((float) (2.0 * pi * 1680.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * 0.018f
+                                   : 0.0f;
+        const auto outdoorWind = noiseSample() * (0.006f + (float) blastDoorOpenAmount * 0.010f);
+        const auto outdoorAmbience = (outdoorWind + outdoorBird) * (float) blastDoorOpenAmount;
+        const auto boomTrigger = std::sin ((float) (2.0 * pi * (0.043 * (simulationTimeSeconds + (double) i / currentSampleRate)))) > 0.996f ? 1.0f : 0.0f;
+        const auto shellTrigger = std::sin ((float) (2.0 * pi * (0.16 * (simulationTimeSeconds + (double) i / currentSampleRate) + 0.21))) > 0.992f ? 1.0f : 0.0f;
+        const auto distantBoom = std::sin ((float) (2.0 * pi * 48.0 * (simulationTimeSeconds + (double) i / currentSampleRate)))
+                               * (0.020f + 0.020f * boomTrigger)
+                               + noiseSample() * (0.010f + 0.016f * boomTrigger);
+        const auto shellCrack = std::sin ((float) (2.0 * pi * 1360.0 * (simulationTimeSeconds + (double) i / currentSampleRate)))
+                              * (0.0f + 0.020f * shellTrigger);
+        const auto shellTail = std::sin ((float) (2.0 * pi * 220.0 * (simulationTimeSeconds + (double) i / currentSampleRate)))
+                             * (0.010f + 0.012f * shellTrigger)
+                             + noiseSample() * (0.004f + 0.008f * shellTrigger);
+        const auto rearWarTone = distantBoom + shellCrack + shellTail;
+        const auto consoleRoomTone = fan + motor + rawSnow + returnBurst + sweepTick + sweepThump + targetPip + iffA + iffB + trackingTone + heightBuzz + relayClicks + alarm;
+
         if (! debugInternetRelaySolo)
-            sample += fan + motor + rawSnow + returnBurst + sweepTick + sweepThump + targetPip + iffA + iffB + trackingTone + heightBuzz + relayClicks + alarm;
+        {
+            mixViewLayer (consoleRoomTone, forwardFocused, forwardBackgroundLowpassState);
+            mixViewLayer (blastDoorGrind + outdoorAmbience, rightFocused, rightBackgroundLowpassState);
+            mixViewLayer (rearWarTone, backFocused, backBackgroundLowpassState);
+            mixViewLayer (fridgeTone + toiletFlushTone, leftFocused, leftBackgroundLowpassState);
+        }
 
         if (! radioPoweredOn)
         {
@@ -997,7 +1085,8 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                     const auto hpInput = phoneLowpassState;
                     phoneHighpassState = 0.94f * (phoneHighpassState + hpInput - phoneHighpassInputState);
                     phoneHighpassInputState = hpInput;
-                    sample += juce::jlimit (-0.8f, 0.8f, phoneHighpassState * 2.4f) * activePhoneGain;
+                    mixViewLayer (juce::jlimit (-0.8f, 0.8f, phoneHighpassState * 2.4f) * activePhoneGain,
+                                  forwardFocused, forwardBackgroundLowpassState);
                     activePhonePosition += (double) activePhoneSampleRate / currentSampleRate;
                 }
                 else
@@ -1089,12 +1178,16 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
 
         const auto hum = std::sin (2.0 * pi * lineHumPhase) * (0.003 + jammerStrength * 0.01);
 
-        sample += debugInternetRelaySolo ? 0.0f
-                                         : static_cast<float> ((hiss + pinkBed + bed + roar + crackle + heterodyne + offTuneWhistle + motorboat + hum)
-                                                              * receiverMonitorGain);
+        if (! debugInternetRelaySolo)
+        {
+            mixViewLayer (static_cast<float> ((hiss + pinkBed + bed + roar + crackle + heterodyne + offTuneWhistle + motorboat + hum)
+                                              * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
+        }
 
         if (! debugInternetRelaySolo)
-            sample += static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012 * receiverMonitorGain);
+            mixViewLayer (static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012 * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
 
         if (! debugInternetRelaySolo && phoneRinging)
         {
@@ -1122,7 +1215,8 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
             const auto clang = std::sin (2.0 * pi * phoneClapperPhase) > 0.74 ? 0.18f : 0.0f;
             const auto hammer = std::sin (2.0 * pi * 2200.0 * ringTime) * (burstActive ? 0.06f : 0.0f);
             const auto bellNoise = noiseSample() * 0.015f;
-            sample += (bellA + bellB + bellC + clang + hammer + bellNoise) * (float) phoneRingEnvelope * 2.6f;
+            mixViewLayer ((bellA + bellB + bellC + clang + hammer + bellNoise) * (float) phoneRingEnvelope * 2.6f,
+                          forwardFocused, forwardBackgroundLowpassState);
         }
         else
         {
@@ -1165,18 +1259,22 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 voice = (float) ((carrier * 0.65 + formant * 0.22 + grit * 0.13) * envelope);
             }
 
-            sample += voice * (float) ((0.05 + currentSignalStrength * 0.16) * receiverMonitorGain);
-            sample += (float) ((currentSignalStrength - previousSignalStrength) * 0.08 * receiverMonitorGain);
+            mixViewLayer (voice * (float) ((0.05 + currentSignalStrength * 0.16) * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
+            mixViewLayer ((float) ((currentSignalStrength - previousSignalStrength) * 0.08 * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
         }
         else if (! debugInternetRelaySolo)
         {
-            sample += (float) (std::sin (2.0 * pi * wowPhase * 6.0) * 0.02 * receiverMonitorGain);
+            mixViewLayer ((float) (std::sin (2.0 * pi * wowPhase * 6.0) * 0.02 * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
         }
 
         if (! debugInternetRelaySolo)
         {
             const auto sweepPulse = std::sin (2.0 * pi * std::fmod (simulationTimeSeconds * 0.37 + i / currentSampleRate, 1.0));
-            sample += (float) (std::max (0.0, sweepPulse - 0.985) * 0.10 * receiverMonitorGain);
+            mixViewLayer ((float) (std::max (0.0, sweepPulse - 0.985) * 0.10 * receiverMonitorGain),
+                          forwardFocused, forwardBackgroundLowpassState);
         }
 
         if (! debugInternetRelaySolo && activeVoiceBuffer != nullptr)
@@ -1190,7 +1288,8 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 const auto a = activeVoiceBuffer->getSample (0, sampleIndex);
                 const auto b = activeVoiceBuffer->getSample (0, nextIndex);
                 const auto voiceSample = juce::jmap (frac, a, b);
-                sample += voiceSample * activeVoiceGain * (0.35f + 0.55f * (float) currentSignalStrength) * receiverMonitorGain;
+                mixViewLayer (voiceSample * activeVoiceGain * (0.35f + 0.55f * (float) currentSignalStrength) * receiverMonitorGain,
+                              forwardFocused, forwardBackgroundLowpassState);
                 activeVoicePosition += activeVoicePlaybackRate * ((double) activeVoiceSampleRate / currentSampleRate);
             }
             else
@@ -1220,7 +1319,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
 
                 auto bandPassed = juce::jlimit (-0.8f, 0.8f, phoneHighpassState * 2.4f);
                 bandPassed += noiseSample() * 0.01f;
-                sample += bandPassed * activePhoneGain;
+                mixViewLayer (bandPassed * activePhoneGain, forwardFocused, forwardBackgroundLowpassState);
 
                 activePhonePosition += (double) activePhoneSampleRate / currentSampleRate;
             }
@@ -1249,7 +1348,8 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 const auto b = relay.buffer.getSample (0, nextIndex);
                 auto relaySample = juce::jmap (frac, a, b);
                 relaySample = std::tanh (relaySample * 1.45f);
-                sample += relaySample * (relay.gain * 1.05f) * receiverMonitorGain;
+                mixViewLayer (relaySample * (relay.gain * 1.05f) * receiverMonitorGain,
+                              forwardFocused, forwardBackgroundLowpassState);
 
                 relay.playbackPosition += (double) relay.sampleRate / currentSampleRate;
 
@@ -1273,7 +1373,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
                 relaySample = std::tanh (relaySample * (1.6f + (float) jammerStrength * 0.6f));
                 relaySample *= (leadRelay->gain * 1.45f) * squelch * relayFlutter;
                 relaySample += noiseSample() * 0.0035f * (1.0f - squelch);
-                sample += relaySample * receiverMonitorGain;
+                mixViewLayer (relaySample * receiverMonitorGain, forwardFocused, forwardBackgroundLowpassState);
 
                 leadRelay->playbackPosition += (double) leadRelay->sampleRate / currentSampleRate;
 
@@ -1315,25 +1415,42 @@ void MainComponent::paint (juce::Graphics& g)
     g.fillEllipse ((float) getWidth() * 0.70f, (float) getHeight() * 0.44f, (float) getWidth() * 0.24f, (float) getHeight() * 0.34f);
 
     auto bounds = getLocalBounds().reduced (18);
-    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.68f));
-    bounds.removeFromTop (10);
-    auto bottom = bounds;
 
-    auto shortwaveArea = top.removeFromLeft (top.proportionOfWidth (0.30f)).reduced (0, 2);
-    top.removeFromLeft (10);
-    auto radarArea = top.removeFromLeft (top.proportionOfWidth (0.58f)).reduced (0, 2);
-    top.removeFromLeft (10);
-    auto statusArea = top.reduced (0, 2);
+    if (facingDirection == FacingDirection::right)
+    {
+        paintRightView (g, bounds);
+    }
+    else if (facingDirection == FacingDirection::back)
+    {
+        paintBackView (g, bounds);
+    }
+    else if (facingDirection == FacingDirection::left)
+    {
+        paintLeftView (g, bounds);
+    }
+    else
+    {
+        auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.68f));
+        bounds.removeFromTop (10);
+        auto bottom = bounds;
 
-    auto phoneArea = bottom.removeFromLeft (bottom.proportionOfWidth (0.30f)).reduced (0, 2);
-    bottom.removeFromLeft (10);
-    auto intelArea = bottom.reduced (0, 2);
+        auto shortwaveArea = top.removeFromLeft (top.proportionOfWidth (0.30f)).reduced (0, 2);
+        top.removeFromLeft (10);
+        auto radarArea = top.removeFromLeft (top.proportionOfWidth (0.58f)).reduced (0, 2);
+        top.removeFromLeft (10);
+        auto statusArea = top.reduced (0, 2);
 
-    paintRadar (g, radarArea);
-    paintShortwave (g, shortwaveArea);
-    paintStatus (g, statusArea);
-    paintTelephone (g, phoneArea);
-    paintIntel (g, intelArea);
+        auto phoneArea = bottom.removeFromLeft (bottom.proportionOfWidth (0.30f)).reduced (0, 2);
+        bottom.removeFromLeft (10);
+        auto intelArea = bottom.reduced (0, 2);
+
+        paintRadar (g, radarArea);
+        paintShortwave (g, shortwaveArea);
+        paintStatus (g, statusArea);
+        paintTelephone (g, phoneArea);
+        paintIntel (g, intelArea);
+    }
+
     paintOverlay (g);
 }
 
@@ -1344,6 +1461,26 @@ void MainComponent::resized()
 
 void MainComponent::updateCustomControlLayout()
 {
+    if (facingDirection != FacingDirection::forward)
+    {
+        tuningSliderBounds = {};
+        gainSliderBounds = {};
+        holdButtonBounds = {};
+        cautionButtonBounds = {};
+        escalateButtonBounds = {};
+        shortwaveBandButtonBounds = {};
+        amBandButtonBounds = {};
+        fmBandButtonBounds = {};
+        radioPowerButtonBounds = {};
+        pinButtonBounds = {};
+        flagButtonBounds = {};
+        answerButtonBounds = {};
+        callCommandButtonBounds = {};
+        callListeningButtonBounds = {};
+        radarReturnStripBounds = {};
+        return;
+    }
+
     auto bounds = getLocalBounds().reduced (18);
     auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.68f));
     bounds.removeFromTop (10);
@@ -1402,6 +1539,35 @@ void MainComponent::updateCustomControlLayout()
 void MainComponent::mouseDown (const juce::MouseEvent& event)
 {
     grabKeyboardFocus();
+
+    if (facingDirection == FacingDirection::right && blastDoorBounds.contains (event.getPosition()))
+    {
+        blastDoorTargetAmount = 1.0;
+        addLogLine ("Blast door motor engaged.");
+        repaint (blastDoorBounds);
+        return;
+    }
+
+    if (facingDirection == FacingDirection::left && fridgeBounds.contains (event.getPosition()))
+    {
+        fridgeTargetAmount = fridgeTargetAmount < 0.5 ? 1.0 : 0.0;
+        addLogLine (fridgeTargetAmount > 0.5 ? "Utility fridge opened." : "Utility fridge closed.");
+        repaint (fridgeBounds.expanded (40, 20));
+        return;
+    }
+
+    if (facingDirection == FacingDirection::left && toiletBounds.contains (event.getPosition()))
+    {
+        toiletFlushEnvelope = 1.0;
+        ++toiletFlushCount;
+        addLogLine ("Utility toilet flushed.");
+        repaint (toiletBounds.expanded (120, 90));
+        return;
+    }
+
+    if (facingDirection != FacingDirection::forward)
+        return;
+
     const auto pos = event.getPosition();
 
     auto beginDrag = [this, pos] (juce::Rectangle<int> bounds, DragTarget target, double minValue, double maxValue, double& state, juce::Slider& slider)
@@ -1445,6 +1611,9 @@ void MainComponent::mouseDown (const juce::MouseEvent& event)
 
 void MainComponent::mouseDrag (const juce::MouseEvent& event)
 {
+    if (facingDirection != FacingDirection::forward)
+        return;
+
     const auto pos = event.getPosition();
 
     auto updateDrag = [pos] (juce::Rectangle<int> bounds, double minValue, double maxValue)
@@ -1469,6 +1638,9 @@ void MainComponent::mouseDrag (const juce::MouseEvent& event)
 
 void MainComponent::mouseWheelMove (const juce::MouseEvent& event, const juce::MouseWheelDetails& wheel)
 {
+    if (facingDirection != FacingDirection::forward)
+        return;
+
     if (! radarReturnStripBounds.contains (event.getPosition()) || radarBlips.empty())
         return;
 
@@ -1490,6 +1662,22 @@ void MainComponent::mouseUp (const juce::MouseEvent&)
 
 bool MainComponent::keyPressed (const juce::KeyPress& key)
 {
+    if (key.getTextCharacter() == ',')
+    {
+        facingDirection = static_cast<FacingDirection> (((int) facingDirection + 3) % 4);
+        updateCustomControlLayout();
+        repaint();
+        return true;
+    }
+
+    if (key.getTextCharacter() == '.')
+    {
+        facingDirection = static_cast<FacingDirection> (((int) facingDirection + 1) % 4);
+        updateCustomControlLayout();
+        repaint();
+        return true;
+    }
+
     if (key.getTextCharacter() == '1')
     {
         setRadioBand (0);
@@ -1677,6 +1865,14 @@ void MainComponent::buttonClicked (juce::Button* button)
 void MainComponent::updateSimulation (double dtSeconds)
 {
     simulationTimeSeconds += dtSeconds;
+    blastDoorOpenAmount += (blastDoorTargetAmount - blastDoorOpenAmount) * juce::jlimit (0.0, 1.0, dtSeconds * 2.8);
+    fridgeOpenAmount += (fridgeTargetAmount - fridgeOpenAmount) * juce::jlimit (0.0, 1.0, dtSeconds * 4.6);
+
+    if (std::abs (blastDoorTargetAmount - blastDoorOpenAmount) < 0.001)
+        blastDoorOpenAmount = blastDoorTargetAmount;
+
+    if (std::abs (fridgeTargetAmount - fridgeOpenAmount) < 0.001)
+        fridgeOpenAmount = fridgeTargetAmount;
 
     const auto elapsedInShift = std::fmod (simulationTimeSeconds, 95.0);
     shiftClockText = "Shift " + juce::String (shiftIndex + 1).paddedLeft ('0', 2)
@@ -2223,6 +2419,12 @@ void MainComponent::beginShiftScenario()
     activeCallProgress = 0.0;
     outboundCooldown = 0.0;
     outboundResponseTimer = 0.0;
+    blastDoorOpenAmount = 0.0;
+    blastDoorTargetAmount = 0.0;
+    fridgeOpenAmount = 0.0;
+    fridgeTargetAmount = 0.0;
+    toiletFlushEnvelope = 0.0;
+    toiletFlushCount = 0;
     lastRadarSweepTickTime = -1000.0;
     lastRadarDetectionTime = -1000.0;
     lastRadarIffTime = -1000.0;
@@ -3175,6 +3377,375 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     drawPixelButton (g, answerArea, phoneRinging ? "ANSWER PHONE" : "LIFT HANDSET", answerColour);
     g.setColour (phoneRinging ? amber (0.82f) : phosphor (0.42f));
     g.drawRoundedRectangle (answerArea.toFloat().expanded (4.0f), 8.0f, phoneRinging ? 2.0f : 1.0f);
+}
+
+void MainComponent::paintRightView (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    auto room = area.reduced (10);
+    auto wall = room.removeFromTop ((int) std::round (area.getHeight() * 0.76));
+    auto floor = room;
+
+    g.setColour (juce::Colour (0xff0a1117));
+    g.fillRoundedRectangle (wall.toFloat(), 16.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.28f));
+    g.fillRoundedRectangle (floor.toFloat(), 12.0f);
+
+    const auto wallMid = wall.getCentreX();
+    g.setColour (overlayBlue (0.05f));
+    g.fillRect (wall.removeFromLeft (wallMid - wall.getX() - 8));
+    g.setColour (overlayAmber (0.03f));
+    g.fillRect (wall);
+
+    auto mainWall = area.reduced (34);
+    auto upper = mainWall.removeFromTop ((int) std::round (mainWall.getHeight() * 0.72f));
+    auto lower = mainWall;
+
+    auto doorBay = upper.removeFromRight (upper.proportionOfWidth (0.42f));
+    upper.removeFromRight (20);
+    auto leftWall = upper;
+
+    drawVectorPanel (g, leftWall, 16.0f);
+    tintPanel (g, leftWall, overlayBlue (0.045f), 16.0f);
+    auto leftInner = leftWall.reduced (24, 24);
+    g.setColour (phosphor (0.10f));
+    for (int y = leftInner.getY(); y < leftInner.getBottom(); y += 34)
+        g.drawHorizontalLine (y, (float) leftInner.getX(), (float) leftInner.getRight());
+    g.setColour (juce::Colours::white.withAlpha (0.35f));
+    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+    g.drawText ("watch position", leftInner.removeFromTop (22), juce::Justification::centredLeft);
+    leftInner.removeFromTop (14);
+    g.setFont (juce::FontOptions (15.0f));
+    g.drawFittedText ("Turn right for blast door access. Press , to return to the console.", leftInner.removeFromTop (42), juce::Justification::topLeft, 2);
+
+    drawVectorPanel (g, doorBay, 18.0f);
+    tintPanel (g, doorBay, overlayAmber (0.06f), 18.0f);
+    auto doorFrame = doorBay.reduced (26, 22);
+    auto lintel = doorFrame.removeFromTop (40);
+    g.setColour (amber (0.88f));
+    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
+    g.drawText ("BULKHEAD", lintel, juce::Justification::centred);
+
+    auto door = doorFrame.withTrimmedTop (8).reduced (16, 0);
+    blastDoorBounds = door;
+    auto opening = door.reduced (10, 10);
+    juce::ColourGradient daylight (juce::Colour::fromFloatRGBA (0.66f, 0.86f, 1.0f, 1.0f), (float) opening.getCentreX(), (float) opening.getY(),
+                                   juce::Colour::fromFloatRGBA (1.0f, 0.95f, 0.68f, 1.0f), (float) opening.getCentreX(), (float) opening.getBottom(), false);
+    daylight.addColour (0.38, juce::Colour::fromFloatRGBA (0.78f, 0.90f, 1.0f, 1.0f));
+    daylight.addColour (0.72, juce::Colour::fromFloatRGBA (0.92f, 0.86f, 0.58f, 1.0f));
+    g.setGradientFill (daylight);
+    g.fillRoundedRectangle (opening.toFloat(), 12.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.98f, 0.88f, 0.24f + 0.42f * (float) blastDoorOpenAmount));
+    g.fillRoundedRectangle (opening.expanded (6, 6).toFloat(), 14.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.94f, 0.58f, 0.95f));
+    g.fillEllipse ((float) opening.getRight() - 118.0f, (float) opening.getY() + 14.0f, 74.0f, 74.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (1.0f, 0.96f, 0.74f, 0.26f + 0.18f * (float) blastDoorOpenAmount));
+    g.fillEllipse ((float) opening.getRight() - 162.0f, (float) opening.getY() - 8.0f, 160.0f, 160.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.95f, 0.98f, 1.0f, 0.60f));
+    g.fillEllipse ((float) opening.getX() + 18.0f, (float) opening.getY() + 24.0f, 118.0f, 34.0f);
+    g.fillEllipse ((float) opening.getX() + 84.0f, (float) opening.getY() + 20.0f, 92.0f, 28.0f);
+    g.fillEllipse ((float) opening.getRight() - 178.0f, (float) opening.getY() + 38.0f, 126.0f, 38.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.52f, 0.76f, 0.40f, 0.98f));
+    g.fillRect (opening.getX(), opening.getBottom() - 78, opening.getWidth(), 78);
+    juce::Path farHill;
+    farHill.startNewSubPath ((float) opening.getX(), (float) opening.getBottom() - 64.0f);
+    farHill.quadraticTo ((float) opening.getX() + opening.getWidth() * 0.28f, (float) opening.getBottom() - 112.0f,
+                         (float) opening.getX() + opening.getWidth() * 0.52f, (float) opening.getBottom() - 72.0f);
+    farHill.quadraticTo ((float) opening.getX() + opening.getWidth() * 0.78f, (float) opening.getBottom() - 120.0f,
+                         (float) opening.getRight(), (float) opening.getBottom() - 62.0f);
+    farHill.lineTo ((float) opening.getRight(), (float) opening.getBottom());
+    farHill.lineTo ((float) opening.getX(), (float) opening.getBottom());
+    farHill.closeSubPath();
+    g.setColour (juce::Colour::fromFloatRGBA (0.42f, 0.66f, 0.30f, 0.95f));
+    g.fillPath (farHill);
+    juce::Path nearField;
+    nearField.startNewSubPath ((float) opening.getX(), (float) opening.getBottom() - 30.0f);
+    nearField.quadraticTo ((float) opening.getX() + opening.getWidth() * 0.35f, (float) opening.getBottom() - 54.0f,
+                           (float) opening.getX() + opening.getWidth() * 0.60f, (float) opening.getBottom() - 22.0f);
+    nearField.quadraticTo ((float) opening.getX() + opening.getWidth() * 0.82f, (float) opening.getBottom() - 46.0f,
+                           (float) opening.getRight(), (float) opening.getBottom() - 18.0f);
+    nearField.lineTo ((float) opening.getRight(), (float) opening.getBottom());
+    nearField.lineTo ((float) opening.getX(), (float) opening.getBottom());
+    nearField.closeSubPath();
+    g.setColour (juce::Colour::fromFloatRGBA (0.66f, 0.82f, 0.40f, 0.98f));
+    g.fillPath (nearField);
+    g.setColour (juce::Colour::fromFloatRGBA (0.34f, 0.24f, 0.12f, 0.92f));
+    g.fillRect (opening.getX() + 54, opening.getBottom() - 88, 8, 44);
+    g.fillRect (opening.getX() + 184, opening.getBottom() - 98, 9, 52);
+    g.setColour (juce::Colour::fromFloatRGBA (0.30f, 0.58f, 0.24f, 0.94f));
+    g.fillEllipse ((float) opening.getX() + 34.0f, (float) opening.getBottom() - 112.0f, 48.0f, 34.0f);
+    g.fillEllipse ((float) opening.getX() + 164.0f, (float) opening.getBottom() - 126.0f, 56.0f, 40.0f);
+    g.fillEllipse ((float) opening.getX() + 176.0f, (float) opening.getBottom() - 112.0f, 44.0f, 28.0f);
+    juce::Path road;
+    road.startNewSubPath ((float) opening.getX() + opening.getWidth() * 0.46f, (float) opening.getBottom() - 18.0f);
+    road.quadraticTo ((float) opening.getX() + opening.getWidth() * 0.56f, (float) opening.getBottom() - 62.0f,
+                      (float) opening.getX() + opening.getWidth() * 0.70f, (float) opening.getBottom() - 84.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.78f, 0.70f, 0.46f, 0.88f));
+    g.strokePath (road, juce::PathStrokeType (12.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    auto slidingDoor = door;
+    slidingDoor.setX (door.getX() + (int) std::round ((double) door.getWidth() * blastDoorOpenAmount));
+    slidingDoor.setWidth (juce::jmax (28, door.getRight() - slidingDoor.getX()));
+    g.setColour (juce::Colour (0xff11181d));
+    g.fillRoundedRectangle (slidingDoor.toFloat(), 18.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (slidingDoor.toFloat(), 18.0f, 2.0f);
+    g.setColour (phosphor (0.07f));
+    for (int x = slidingDoor.getX() + 28; x < slidingDoor.getRight() - 28; x += 36)
+        g.drawVerticalLine (x, (float) slidingDoor.getY() + 20.0f, (float) slidingDoor.getBottom() - 20.0f);
+
+    auto hatch = slidingDoor.reduced (34, 34);
+    g.setColour (juce::Colour::fromFloatRGBA (0.10f, 0.48f, 0.60f, 0.14f));
+    g.fillEllipse (hatch.getCentreX() - 70.0f, hatch.getCentreY() - 70.0f, 140.0f, 140.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.55f));
+    g.drawEllipse (hatch.getCentreX() - 70.0f, hatch.getCentreY() - 70.0f, 140.0f, 140.0f, 2.0f);
+    g.drawLine ((float) hatch.getCentreX() - 70.0f, (float) hatch.getCentreY(),
+                (float) hatch.getCentreX() + 70.0f, (float) hatch.getCentreY(), 2.0f);
+    g.drawLine ((float) hatch.getCentreX(), (float) hatch.getCentreY() - 70.0f,
+                (float) hatch.getCentreX(), (float) hatch.getCentreY() + 70.0f, 2.0f);
+    g.drawLine ((float) hatch.getCentreX(), (float) hatch.getCentreY(),
+                (float) hatch.getCentreX() + 82.0f, (float) hatch.getCentreY() - 24.0f, 4.0f);
+
+    auto lowerPanel = lower.reduced (10, 8);
+    drawVectorPanel (g, lowerPanel, 14.0f);
+    tintPanel (g, lowerPanel, overlayRed (0.035f), 14.0f);
+    auto lowerInner = lowerPanel.reduced (20, 18);
+    g.setColour (juce::Colours::white.withAlpha (0.40f));
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("service corridor", lowerInner.removeFromTop (20), juce::Justification::centredLeft);
+    lowerInner.removeFromTop (8);
+    g.setFont (juce::FontOptions (14.0f));
+    g.drawFittedText (blastDoorOpenAmount > 0.98
+                        ? "The door stands open. A bright, almost shocking strip of daylight pours into the bunker."
+                        : "Click the blast door to run the motor. The watch floor hum carries through the steel.",
+                      lowerInner.removeFromTop (38), juce::Justification::topLeft, 2);
+}
+
+void MainComponent::paintLeftView (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    auto room = area.reduced (10);
+    auto wall = room.removeFromTop ((int) std::round (area.getHeight() * 0.76));
+    auto floor = room;
+
+    g.setColour (juce::Colour (0xff0b1014));
+    g.fillRoundedRectangle (wall.toFloat(), 16.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.28f));
+    g.fillRoundedRectangle (floor.toFloat(), 12.0f);
+
+    auto mainWall = area.reduced (34);
+    auto upper = mainWall.removeFromTop ((int) std::round (mainWall.getHeight() * 0.72f));
+    auto lower = mainWall;
+
+    auto utilityBay = upper.removeFromLeft (upper.proportionOfWidth (0.56f));
+    upper.removeFromLeft (20);
+    auto rightWall = upper;
+
+    drawVectorPanel (g, utilityBay, 18.0f);
+    tintPanel (g, utilityBay, overlayGreen (0.045f), 18.0f);
+    auto utilityInner = utilityBay.reduced (24, 24);
+
+    auto fridge = utilityInner.removeFromLeft (utilityInner.proportionOfWidth (0.46f));
+    auto toiletZone = utilityInner.reduced (0, 24);
+    fridgeBounds = fridge;
+    auto fridgeBody = fridge;
+    g.setColour (juce::Colour (0xff12191f));
+    g.fillRoundedRectangle (fridgeBody.toFloat(), 12.0f);
+    g.setColour (phosphor (0.18f));
+    g.drawRoundedRectangle (fridgeBody.toFloat(), 12.0f, 2.0f);
+    g.drawHorizontalLine (fridgeBody.getY() + fridgeBody.getHeight() / 2, (float) fridgeBody.getX() + 12.0f, (float) fridgeBody.getRight() - 12.0f);
+
+    auto fridgeInterior = fridgeBody.reduced (12, 12);
+    g.setColour (juce::Colour::fromFloatRGBA (0.82f, 0.95f, 1.0f, 0.10f + 0.22f * (float) fridgeOpenAmount));
+    g.fillRoundedRectangle (fridgeInterior.toFloat(), 8.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.18f + 0.30f * (float) fridgeOpenAmount));
+    g.drawHorizontalLine (fridgeInterior.getY() + fridgeInterior.getHeight() / 2, (float) fridgeInterior.getX() + 8.0f, (float) fridgeInterior.getRight() - 8.0f);
+    g.drawHorizontalLine (fridgeInterior.getY() + fridgeInterior.getHeight() / 4, (float) fridgeInterior.getX() + 10.0f, (float) fridgeInterior.getRight() - 10.0f);
+    g.setColour (overlayBlue (0.18f + 0.22f * (float) fridgeOpenAmount));
+    g.fillRoundedRectangle (juce::Rectangle<float> ((float) fridgeInterior.getX() + 10.0f, (float) fridgeInterior.getY() + 14.0f, 54.0f, 14.0f), 3.0f);
+    g.fillRoundedRectangle (juce::Rectangle<float> ((float) fridgeInterior.getX() + 18.0f, (float) fridgeInterior.getCentreY() + 8.0f, 44.0f, 12.0f), 3.0f);
+
+    auto fridgeDoor = fridgeBody;
+    const auto hingeX = (float) fridgeDoor.getX() + 6.0f;
+    const auto doorWidth = (float) fridgeDoor.getWidth() - 12.0f;
+    const auto swing = (float) fridgeOpenAmount * 26.0f;
+    auto doorFace = juce::Rectangle<float> (hingeX + swing, (float) fridgeDoor.getY() + 6.0f, doorWidth - swing, (float) fridgeDoor.getHeight() - 12.0f);
+    g.setColour (juce::Colour (0xff182027).withAlpha (0.96f));
+    g.fillRoundedRectangle (doorFace, 10.0f);
+    g.setColour (phosphor (0.20f));
+    g.drawRoundedRectangle (doorFace, 10.0f, 2.0f);
+    g.drawLine (doorFace.getRight() - 16.0f, doorFace.getY() + 40.0f,
+                doorFace.getRight() - 16.0f, doorFace.getY() + 76.0f, 3.0f);
+    g.drawLine (doorFace.getRight() - 16.0f, doorFace.getCentreY() + 20.0f,
+                doorFace.getRight() - 16.0f, doorFace.getCentreY() + 56.0f, 3.0f);
+
+    auto cistern = juce::Rectangle<float> ((float) toiletZone.getX() + 74.0f, (float) toiletZone.getY() + 12.0f, 84.0f, 48.0f);
+    auto tankPipe = juce::Rectangle<float> ((float) toiletZone.getX() + 112.0f, (float) toiletZone.getY() + 58.0f, 10.0f, 44.0f);
+    auto bowl = juce::Rectangle<float> ((float) toiletZone.getX() + 58.0f, (float) toiletZone.getY() + 104.0f, 122.0f, 88.0f);
+    auto seatOuter = juce::Rectangle<float> ((float) toiletZone.getX() + 76.0f, (float) toiletZone.getY() + 112.0f, 86.0f, 54.0f);
+    auto seatInner = juce::Rectangle<float> ((float) toiletZone.getX() + 96.0f, (float) toiletZone.getY() + 124.0f, 46.0f, 28.0f);
+    auto pedestal = juce::Rectangle<float> ((float) toiletZone.getX() + 104.0f, (float) toiletZone.getY() + 176.0f, 30.0f, 46.0f);
+    auto base = juce::Rectangle<float> ((float) toiletZone.getX() + 82.0f, (float) toiletZone.getY() + 212.0f, 74.0f, 18.0f);
+    auto lid = juce::Rectangle<float> ((float) toiletZone.getX() + 78.0f, (float) toiletZone.getY() + 88.0f, 82.0f, 18.0f);
+    toiletBounds = juce::Rectangle<int> ((int) cistern.getX() - 12,
+                                         (int) cistern.getY() - 8,
+                                         (int) (bowl.getRight() - cistern.getX()) + 24,
+                                         (int) (base.getBottom() - cistern.getY()) + 18);
+    const auto puddleSpread = juce::jlimit (0.0f, 1.0f, (float) toiletFlushCount / 8.0f);
+    auto puddle = juce::Rectangle<float> ((float) toiletZone.getX() + 54.0f - puddleSpread * 30.0f,
+                                          (float) toiletZone.getY() + 222.0f,
+                                          130.0f + puddleSpread * 110.0f,
+                                          18.0f + puddleSpread * 42.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.16f, 0.42f, 0.58f, 0.16f + puddleSpread * 0.30f));
+    g.fillEllipse (puddle);
+    g.setColour (juce::Colour::fromFloatRGBA (0.68f, 0.88f, 1.0f, 0.10f + puddleSpread * 0.12f));
+    g.fillEllipse (puddle.reduced (18.0f, 6.0f).translated (-10.0f, -4.0f));
+    g.setColour (juce::Colour (0xffd8dfe4).withAlpha (0.96f));
+    g.fillRoundedRectangle (cistern, 8.0f);
+    g.fillRect (tankPipe);
+    g.fillEllipse (bowl);
+    g.fillEllipse (seatOuter);
+    g.fillRect (pedestal);
+    g.fillRoundedRectangle (base, 8.0f);
+    g.fillRoundedRectangle (lid, 8.0f);
+    g.setColour (juce::Colour (0xff11171b).withAlpha (0.95f));
+    g.fillEllipse (seatInner);
+    g.setColour (juce::Colours::white.withAlpha (0.58f));
+    g.drawRoundedRectangle (cistern, 8.0f, 2.0f);
+    g.drawEllipse (bowl, 2.0f);
+    g.drawEllipse (seatOuter, 2.0f);
+    g.drawRoundedRectangle (lid, 8.0f, 2.0f);
+    g.drawLine ((float) toiletZone.getX() + 150.0f, (float) toiletZone.getY() + 30.0f,
+                (float) toiletZone.getX() + 150.0f, (float) toiletZone.getY() + 42.0f, 2.0f);
+    g.setColour (overlayBlue (0.60f));
+    g.fillRoundedRectangle (juce::Rectangle<float> ((float) toiletZone.getX() + 136.0f, (float) toiletZone.getY() + 24.0f, 18.0f, 10.0f), 3.0f);
+
+    drawVectorPanel (g, rightWall, 16.0f);
+    tintPanel (g, rightWall, overlayAmber (0.035f), 16.0f);
+    auto rightInner = rightWall.reduced (24, 24);
+    g.setColour (juce::Colours::white.withAlpha (0.38f));
+    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+    g.drawText ("utility corner", rightInner.removeFromTop (22), juce::Justification::centredLeft);
+    rightInner.removeFromTop (14);
+    g.setFont (juce::FontOptions (15.0f));
+    g.drawFittedText (fridgeOpenAmount > 0.98
+                        ? "The ration fridge hangs open, humming cold air into the utility corner. Press . to return to the console."
+                        : "A ration fridge and a bare toilet sit just off the watch floor. Click the fridge to open it, or press . to return to the console.",
+                      rightInner.removeFromTop (54), juce::Justification::topLeft, 3);
+
+    auto lowerPanel = lower.reduced (10, 8);
+    drawVectorPanel (g, lowerPanel, 14.0f);
+    tintPanel (g, lowerPanel, overlayBlue (0.03f), 14.0f);
+    auto lowerInner = lowerPanel.reduced (20, 18);
+    g.setColour (juce::Colours::white.withAlpha (0.36f));
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("off-shift essentials", lowerInner.removeFromTop (20), juce::Justification::centredLeft);
+    lowerInner.removeFromTop (8);
+    g.setFont (juce::FontOptions (14.0f));
+    g.drawFittedText ("Cold light, enamel, and compressor hum. The radar room feels less heroic from this angle.", lowerInner.removeFromTop (38), juce::Justification::topLeft, 2);
+}
+
+void MainComponent::paintBackView (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    auto room = area.reduced (10);
+    auto wall = room.removeFromTop ((int) std::round (area.getHeight() * 0.76));
+    auto floor = room;
+
+    g.setColour (juce::Colour (0xff0b1014));
+    g.fillRoundedRectangle (wall.toFloat(), 16.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.28f));
+    g.fillRoundedRectangle (floor.toFloat(), 12.0f);
+
+    auto mainWall = area.reduced (34);
+    auto upper = mainWall.removeFromTop ((int) std::round (mainWall.getHeight() * 0.72f));
+    auto lower = mainWall;
+
+    drawVectorPanel (g, upper, 18.0f);
+    tintPanel (g, upper, overlayAmber (0.03f), 18.0f);
+    auto upperInner = upper.reduced (24, 24);
+
+    g.setColour (phosphor (0.08f));
+    for (int y = upperInner.getY(); y < upperInner.getBottom(); y += 42)
+        g.drawHorizontalLine (y, (float) upperInner.getX(), (float) upperInner.getRight());
+
+    auto tableArea = upperInner.withTrimmedTop (upperInner.getHeight() / 2 - 24);
+    auto tableTop = juce::Rectangle<float> ((float) tableArea.getX() + 70.0f,
+                                            (float) tableArea.getY() + 24.0f,
+                                            (float) tableArea.getWidth() - 140.0f,
+                                            28.0f);
+    auto legLeft = juce::Rectangle<float> (tableTop.getX() + 18.0f, tableTop.getBottom(), 16.0f, 118.0f);
+    auto legRight = juce::Rectangle<float> (tableTop.getRight() - 34.0f, tableTop.getBottom(), 16.0f, 118.0f);
+    g.setColour (juce::Colour (0xff5f3e26));
+    g.fillRoundedRectangle (tableTop, 6.0f);
+    g.fillRect (legLeft);
+    g.fillRect (legRight);
+    g.setColour (juce::Colour (0xff7e5333));
+    g.drawRoundedRectangle (tableTop, 6.0f, 2.0f);
+
+    auto frame = juce::Rectangle<float> (tableTop.getCentreX() - 70.0f, tableTop.getY() - 106.0f, 140.0f, 92.0f);
+    g.setColour (juce::Colour (0xff8a623e));
+    g.fillRoundedRectangle (frame, 6.0f);
+    g.setColour (juce::Colour (0xffd6c3a2));
+    g.fillRoundedRectangle (frame.reduced (8.0f, 8.0f), 4.0f);
+    auto photo = frame.reduced (16.0f, 16.0f);
+    juce::ColourGradient photoWash (juce::Colour::fromFloatRGBA (0.74f, 0.84f, 0.95f, 1.0f), photo.getCentreX(), photo.getY(),
+                                    juce::Colour::fromFloatRGBA (0.60f, 0.74f, 0.48f, 1.0f), photo.getCentreX(), photo.getBottom(), false);
+    photoWash.addColour (0.42, juce::Colour::fromFloatRGBA (0.88f, 0.90f, 0.88f, 1.0f));
+    photoWash.addColour (0.72, juce::Colour::fromFloatRGBA (0.70f, 0.76f, 0.50f, 1.0f));
+    g.setGradientFill (photoWash);
+    g.fillRoundedRectangle (photo, 3.0f);
+
+    juce::Path photoHills;
+    photoHills.startNewSubPath (photo.getX(), photo.getBottom() - 18.0f);
+    photoHills.quadraticTo (photo.getX() + photo.getWidth() * 0.22f, photo.getBottom() - 34.0f,
+                            photo.getX() + photo.getWidth() * 0.46f, photo.getBottom() - 22.0f);
+    photoHills.quadraticTo (photo.getX() + photo.getWidth() * 0.72f, photo.getBottom() - 38.0f,
+                            photo.getRight(), photo.getBottom() - 18.0f);
+    photoHills.lineTo (photo.getRight(), photo.getBottom());
+    photoHills.lineTo (photo.getX(), photo.getBottom());
+    photoHills.closeSubPath();
+    g.setColour (juce::Colour (0xffa9b57f));
+    g.fillPath (photoHills);
+
+    auto figureAHead = juce::Rectangle<float> (photo.getX() + 20.0f, photo.getY() + 22.0f, 16.0f, 18.0f);
+    auto figureBHead = juce::Rectangle<float> (photo.getX() + 46.0f, photo.getY() + 18.0f, 18.0f, 20.0f);
+    auto figureCHead = juce::Rectangle<float> (photo.getX() + 74.0f, photo.getY() + 24.0f, 14.0f, 16.0f);
+    auto figureABody = juce::Rectangle<float> (photo.getX() + 16.0f, photo.getY() + 38.0f, 24.0f, 24.0f);
+    auto figureBBody = juce::Rectangle<float> (photo.getX() + 40.0f, photo.getY() + 38.0f, 30.0f, 28.0f);
+    auto figureCBody = juce::Rectangle<float> (photo.getX() + 70.0f, photo.getY() + 38.0f, 22.0f, 20.0f);
+
+    g.setColour (juce::Colour (0xffd5b092));
+    g.fillEllipse (figureAHead);
+    g.fillEllipse (figureBHead);
+    g.fillEllipse (figureCHead);
+
+    g.setColour (juce::Colour (0xff5b402e));
+    g.fillEllipse (figureAHead.withTrimmedBottom (7.0f).translated (0.0f, -2.0f));
+    g.setColour (juce::Colour (0xff3d2b21));
+    g.fillEllipse (figureBHead.withTrimmedBottom (8.0f).translated (0.0f, -3.0f));
+    g.setColour (juce::Colour (0xff6a5138));
+    g.fillEllipse (figureCHead.withTrimmedBottom (6.0f).translated (0.0f, -1.0f));
+
+    g.setColour (juce::Colour (0xff6c7da0));
+    g.fillRoundedRectangle (figureABody, 4.0f);
+    g.setColour (juce::Colour (0xff8c6f56));
+    g.fillRoundedRectangle (figureBBody, 5.0f);
+    g.setColour (juce::Colour (0xffc7b36f));
+    g.fillRoundedRectangle (figureCBody, 4.0f);
+
+    g.setColour (juce::Colours::white.withAlpha (0.28f));
+    g.fillRoundedRectangle (juce::Rectangle<float> (photo.getX() + 10.0f, photo.getY() + 8.0f, photo.getWidth() * 0.42f, 8.0f), 3.0f);
+    g.setColour (juce::Colour::fromFloatRGBA (0.32f, 0.26f, 0.18f, 0.24f));
+    g.fillEllipse (photo.getX() + 12.0f, photo.getBottom() - 26.0f, photo.getWidth() - 24.0f, 12.0f);
+
+    auto lowerPanel = lower.reduced (10, 8);
+    drawVectorPanel (g, lowerPanel, 14.0f);
+    tintPanel (g, lowerPanel, overlayBlue (0.025f), 14.0f);
+    auto lowerInner = lowerPanel.reduced (20, 18);
+    g.setColour (juce::Colours::white.withAlpha (0.34f));
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("rear wall", lowerInner.removeFromTop (20), juce::Justification::centredLeft);
+    lowerInner.removeFromTop (8);
+    g.setFont (juce::FontOptions (14.0f));
+    g.drawFittedText ("Behind the watch station sits a plain wooden table and a family photo, almost lost in the bunker dark.", lowerInner.removeFromTop (38), juce::Justification::topLeft, 2);
 }
 
 void MainComponent::paintOverlay (juce::Graphics& g)

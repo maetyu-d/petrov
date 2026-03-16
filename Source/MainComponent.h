@@ -61,6 +61,9 @@ private:
     void paintIntel (juce::Graphics&, juce::Rectangle<int> area);
     void paintStatus (juce::Graphics&, juce::Rectangle<int> area);
     void paintTelephone (juce::Graphics&, juce::Rectangle<int> area);
+    void paintRightView (juce::Graphics&, juce::Rectangle<int> area);
+    void paintLeftView (juce::Graphics&, juce::Rectangle<int> area);
+    void paintBackView (juce::Graphics&, juce::Rectangle<int> area);
     void paintOverlay (juce::Graphics&);
     void updateCustomControlLayout();
 
@@ -213,11 +216,34 @@ private:
     juce::Rectangle<int> callCommandButtonBounds;
     juce::Rectangle<int> callListeningButtonBounds;
     juce::Rectangle<int> radarReturnStripBounds;
+    juce::Rectangle<int> blastDoorBounds;
+    juce::Rectangle<int> fridgeBounds;
+    juce::Rectangle<int> toiletBounds;
     int radarReturnScrollOffset = 0;
     enum class DragTarget { none, tuning, gain };
     DragTarget activeDragTarget = DragTarget::none;
     enum class RadioBand { shortwave = 0, am = 1, fm = 2 };
+    enum class FacingDirection { forward = 0, right = 1, back = 2, left = 3 };
     RadioBand currentRadioBand = RadioBand::shortwave;
+    FacingDirection facingDirection = FacingDirection::forward;
+    double blastDoorOpenAmount = 0.0;
+    double blastDoorTargetAmount = 0.0;
+    double blastDoorGrindPhaseA = 0.0;
+    double blastDoorGrindPhaseB = 0.0;
+    double blastDoorRattleState = 0.0;
+    double fridgeOpenAmount = 0.0;
+    double fridgeTargetAmount = 0.0;
+    double fridgeHumPhase = 0.0;
+    double fridgeLightPhase = 0.0;
+    double fridgeLightFlutterPhase = 0.0;
+    double fridgeRattleState = 0.0;
+    double toiletFlushPhase = 0.0;
+    double toiletFlushEnvelope = 0.0;
+    int toiletFlushCount = 0;
+    float forwardBackgroundLowpassState = 0.0f;
+    float rightBackgroundLowpassState = 0.0f;
+    float backBackgroundLowpassState = 0.0f;
+    float leftBackgroundLowpassState = 0.0f;
     bool radioPoweredOn = true;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
