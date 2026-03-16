@@ -3,12 +3,13 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <optional>
+#include <thread>
 
 namespace
 {
 constexpr double pi = juce::MathConstants<double>::pi;
-
 double wrapDegrees (double degrees)
 {
     while (degrees < 0.0)
@@ -71,32 +72,113 @@ juce::String decodeWithPad (const juce::String& payload, const juce::String& pad
 
 juce::Colour phosphor (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.70f, 1.0f, 0.72f, alpha);
+    return juce::Colour::fromFloatRGBA (0.92f, 0.98f, 1.0f, alpha);
 }
 
 juce::Colour amber (float alpha)
 {
-    return phosphor (alpha);
+    return juce::Colour::fromFloatRGBA (1.0f, 0.82f, 0.38f, alpha);
 }
 
 juce::Colour bunkerRed (float alpha)
 {
-    return juce::Colour::fromFloatRGBA (0.82f, 1.0f, 0.84f, alpha);
+    return juce::Colour::fromFloatRGBA (1.0f, 0.42f, 0.42f, alpha);
 }
 
 juce::Colour vectrexBg()
 {
-    return juce::Colour (0xff020403);
+    return juce::Colour (0xff06080b);
+}
+
+juce::Colour overlayGreen (float alpha)
+{
+    return juce::Colour::fromFloatRGBA (0.58f, 0.78f, 0.39f, alpha);
+}
+
+juce::Colour overlayAmber (float alpha)
+{
+    return juce::Colour::fromFloatRGBA (0.79f, 0.70f, 0.34f, alpha);
+}
+
+juce::Colour overlayBlue (float alpha)
+{
+    return juce::Colour::fromFloatRGBA (0.48f, 0.66f, 0.84f, alpha);
+}
+
+juce::Colour overlayRed (float alpha)
+{
+    return juce::Colour::fromFloatRGBA (0.67f, 0.39f, 0.46f, alpha);
+}
+
+juce::Colour wireAccent()
+{
+    return juce::Colour (0xff6df2ff);
+}
+
+juce::Colour c64Border()
+{
+    return juce::Colour (0xff11161a);
+}
+
+juce::Colour c64Panel()
+{
+    return juce::Colour (0xff0a0f13);
+}
+
+juce::Colour c64PanelDark()
+{
+    return juce::Colour (0xff0d1318);
 }
 
 void drawVectorPanel (juce::Graphics& g, juce::Rectangle<int> area, float corner = 10.0f)
 {
-    g.setColour (vectrexBg());
+    g.setColour (c64PanelDark());
     g.fillRoundedRectangle (area.toFloat(), corner);
-    g.setColour (phosphor (0.26f));
-    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), corner, 1.4f);
-    g.setColour (phosphor (0.08f));
-    g.drawRoundedRectangle (area.toFloat().reduced (5.0f), corner - 2.0f, 1.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.drawRoundedRectangle (area.toFloat().reduced (1.0f), corner, 1.0f);
+    g.setColour (wireAccent().withAlpha (0.42f));
+    g.drawRoundedRectangle (area.toFloat().reduced (4.0f), corner - 2.0f, 1.0f);
+}
+
+void tintPanel (juce::Graphics& g, juce::Rectangle<int> area, juce::Colour tint, float corner = 10.0f)
+{
+    g.setColour (tint);
+    g.drawRoundedRectangle (area.toFloat().reduced (6.0f), corner - 2.0f, 1.0f);
+}
+
+void drawPixelButton (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& text, juce::Colour fill)
+{
+    g.setColour (fill.withAlpha (0.16f));
+    g.fillRoundedRectangle (area.toFloat(), 6.0f);
+    g.setColour (fill.withAlpha (0.92f));
+    g.drawRoundedRectangle (area.toFloat(), 6.0f, 1.4f);
+    g.setColour (phosphor (0.96f));
+    g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+    g.drawFittedText (text, area, juce::Justification::centred, 1);
+}
+
+void drawPixelSlider (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& label, double normalised, const juce::String& valueText, juce::Colour accent)
+{
+    auto labelArea = area.removeFromLeft (80);
+    auto valueArea = area.removeFromRight (54);
+    auto trackArea = area.reduced (4, 8);
+    const auto knobX = trackArea.getX() + (int) std::round (juce::jlimit (0.0, 1.0, normalised) * (double) trackArea.getWidth());
+
+    g.setColour (phosphor (0.92f));
+    g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+    g.drawText (label, labelArea, juce::Justification::centredLeft);
+
+    auto rail = trackArea.withHeight (4).withCentre (trackArea.getCentre());
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.fillRoundedRectangle (rail.toFloat(), 2.0f);
+    g.setColour (accent.withAlpha (0.9f));
+    g.fillRoundedRectangle (juce::Rectangle<float> ((float) rail.getX(), (float) rail.getY(), (float) juce::jmax (0, knobX - rail.getX()), (float) rail.getHeight()), 2.0f);
+    g.setColour (accent.withAlpha (1.0f));
+    g.fillEllipse ((float) knobX - 6.0f, (float) trackArea.getCentreY() - 6.0f, 12.0f, 12.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.drawEllipse ((float) knobX - 6.0f, (float) trackArea.getCentreY() - 6.0f, 12.0f, 12.0f, 1.0f);
+
+    drawPixelButton (g, valueArea.reduced (0, 2), valueText, juce::Colours::white);
 }
 
 juce::String formatWindow (double startSeconds, double endSeconds)
@@ -119,6 +201,15 @@ double smoothPulse (double phase)
 float noiseSample()
 {
     return juce::Random::getSystemRandom().nextFloat() * 2.0f - 1.0f;
+}
+
+bool isWithinWindows (double scenarioElapsed, const std::array<std::pair<double, double>, 3>& windows, int count)
+{
+    for (int i = 0; i < count; ++i)
+        if (scenarioElapsed >= windows[(size_t) i].first && scenarioElapsed <= windows[(size_t) i].second)
+            return true;
+
+    return false;
 }
 } // namespace
 
@@ -236,6 +327,7 @@ struct MainComponent::StationNotebookEntry
 
 struct MainComponent::TelephoneCall
 {
+    juce::String voiceKey;
     juce::String caller;
     juce::String summary;
     juce::String transcript;
@@ -244,6 +336,40 @@ struct MainComponent::TelephoneCall
     bool answered = false;
     bool resolved = false;
     double urgency = 0.5;
+};
+
+struct MainComponent::PhoneVoiceClip
+{
+    juce::String key;
+    juce::AudioBuffer<float> buffer;
+    int sampleRate = 22050;
+    bool loaded = false;
+};
+
+struct MainComponent::InternetRelay
+{
+    juce::String key;
+    juce::String name;
+    juce::String callSign;
+    RadioBand band = RadioBand::shortwave;
+    juce::String style;
+    juce::String region;
+    juce::String streamUrl;
+    juce::String sourcePage;
+    juce::String note;
+    double spectralFrequencyMHz = 0.0;
+    double spectralWidthMHz = 0.35;
+    std::array<std::pair<double, double>, 3> scheduleWindows {};
+    int scheduleWindowCount = 0;
+    double reliability = 0.75;
+    float gain = 0.18f;
+    juce::AudioBuffer<float> buffer;
+    int sampleRate = 44100;
+    double playbackPosition = 0.0;
+    juce::uint32 lastFetchTickMs = 0;
+    juce::String status = "Cache cold";
+    bool loaded = false;
+    bool active = false;
 };
 
 MainComponent::MainComponent()
@@ -299,10 +425,10 @@ MainComponent::MainComponent()
 
     phoneQueue =
     {
-        { "NORAD Relay", "Remote launch watch reports a scheduled test corridor.", "NORAD relay. Western watch confirms a scheduled launch corridor, but telemetry is running four minutes old. Treat fast returns as suspicious, not immediate proof.", 14.0, 10.0, false, false, 0.58 },
-        { "Weather Desk", "Auroral weather may distort both radar and HF reception.", "Weather desk. Auroral absorption is rising over the polar cap. Expect weak echoes, skip zones, and smeared voices on the upper shortwave band.", 32.0, 9.0, false, false, 0.42 },
-        { "Sector Command", "Command asks whether the shortwave picture supports escalation.", "Sector command. Give us your read. Rival nets are active and launch rumors are multiplying. If the numbers traffic agrees with the scope, do not sit on it.", 52.0, 11.0, false, false, 0.76 },
-        { "Listening Post Kilo", "A distant post heard a repeat burst that may confirm or contradict your station traffic.", "Listening post Kilo. We copied a repeat burst from the east. It matches some of your traffic, but there was obvious multipath and the final group was buried in noise.", 74.0, 10.0, false, false, 0.63 }
+        { "norad_relay", "NORAD Relay", "Remote launch watch reports a scheduled test corridor.", "NORAD relay. Western watch confirms a scheduled launch corridor, but telemetry is running four minutes old. Treat fast returns as suspicious, not immediate proof.", 14.0, 10.0, false, false, 0.58 },
+        { "weather_desk", "Weather Desk", "Auroral weather may distort both radar and HF reception.", "Weather desk. Auroral absorption is rising over the polar cap. Expect weak echoes, skip zones, and smeared voices on the upper shortwave band.", 32.0, 9.0, false, false, 0.42 },
+        { "sector_command", "Sector Command", "Command asks whether the shortwave picture supports escalation.", "Sector command. Give us your read. Rival nets are active and launch rumors are multiplying. If the numbers traffic agrees with the scope, do not sit on it.", 52.0, 11.0, false, false, 0.76 },
+        { "listening_post_kilo", "Listening Post Kilo", "A distant post heard a repeat burst that may confirm or contradict your station traffic.", "Listening post Kilo. We copied a repeat burst from the east. It matches some of your traffic, but there was obvious multipath and the final group was buried in noise.", 74.0, 10.0, false, false, 0.63 }
     };
 
     for (auto& station : stations)
@@ -336,8 +462,8 @@ MainComponent::MainComponent()
 
     tuningLabel.setText ("Band Dial // Mc", juce::dontSendNotification);
     gainLabel.setText ("RF Gain", juce::dontSendNotification);
-    tuningLabel.setColour (juce::Label::textColourId, phosphor (0.95f));
-    gainLabel.setColour (juce::Label::textColourId, phosphor (0.95f));
+    tuningLabel.setColour (juce::Label::textColourId, phosphor (0.96f));
+    gainLabel.setColour (juce::Label::textColourId, phosphor (0.96f));
     addAndMakeVisible (tuningLabel);
     addAndMakeVisible (gainLabel);
 
@@ -345,27 +471,41 @@ MainComponent::MainComponent()
     {
         button.setColour (juce::TextButton::buttonColourId, colour);
         button.setColour (juce::TextButton::buttonOnColourId, colour.brighter (0.15f));
-        button.setColour (juce::TextButton::textColourOffId, juce::Colours::black);
-        button.setColour (juce::TextButton::textColourOnId, juce::Colours::black);
+        button.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff1b1546));
+        button.setColour (juce::TextButton::textColourOnId, juce::Colour (0xff1b1546));
     };
 
-    styleButton (holdButton, phosphor (0.70f));
-    styleButton (cautionButton, phosphor (0.78f));
-    styleButton (escalateButton, phosphor (0.86f));
-    styleButton (pinStationButton, phosphor (0.66f));
-    styleButton (flagStationButton, phosphor (0.62f));
-    styleButton (answerPhoneButton, phosphor (0.74f));
-    styleButton (callCommandButton, phosphor (0.68f));
-    styleButton (callListeningPostButton, phosphor (0.72f));
+    styleButton (holdButton, overlayGreen (0.95f));
+    styleButton (cautionButton, overlayAmber (0.95f));
+    styleButton (escalateButton, bunkerRed (0.95f));
+    styleButton (pinStationButton, overlayBlue (0.95f));
+    styleButton (flagStationButton, overlayRed (0.95f));
+    styleButton (answerPhoneButton, overlayBlue (0.95f));
+    styleButton (callCommandButton, overlayAmber (0.95f));
+    styleButton (callListeningPostButton, overlayGreen (0.95f));
+
+    tuningSlider.setVisible (false);
+    gainSlider.setVisible (false);
+    tuningLabel.setVisible (false);
+    gainLabel.setVisible (false);
+
+    for (auto* button : { &holdButton, &cautionButton, &escalateButton, &pinStationButton, &flagStationButton,
+                          &answerPhoneButton, &callCommandButton, &callListeningPostButton })
+        button->setVisible (false);
 
     addLogLine ("Watch floor active. Polar sector live.");
     addLogLine ("Pad issue " + juce::String (dayIndex) + ": " + groupDigits (dayPad));
     audioFormatManager.registerBasicFormats();
+    initialiseInternetRelays();
+    loadBundledInternetRelays();
     loadVoiceAssets();
+    loadPhoneVoiceAssets();
     beginShiftScenario();
     updateNotebookSummary();
+    startInternetRelayThread();
 
     setOpaque (true);
+    setWantsKeyboardFocus (true);
     setSize (1320, 860);
     setAudioChannels (0, 2);
     startTimerHz (30);
@@ -373,15 +513,290 @@ MainComponent::MainComponent()
 
 MainComponent::~MainComponent()
 {
+    stopInternetRelayThread();
     shutdownAudio();
+}
+
+void MainComponent::initialiseInternetRelays()
+{
+    internetRelays =
+    {
+        { "scanner", "SF Police Scanner", "SCN-4", RadioBand::shortwave, "dispatch relay", "Pacific coast", "http://ice2.somafm.com/scanner-128-mp3", "https://somafm.com/scanner/", "Public-safety dispatch bleed folded into the HF wash.", 4.18, 0.56, {{{ 8.0, 18.0 }, { 42.0, 58.0 }, { 78.0, 91.0 }}}, 3, 0.82, 0.26f },
+        { "missioncontrol", "Mission Control", "MC-12", RadioBand::shortwave, "capsule archive", "Houston relay", "http://ice2.somafm.com/missioncontrol-128-mp3", "https://somafm.com/missioncontrol/", "Historic capsule loops and ambient programme fragments slip through the band.", 12.84, 0.64, {{{ 14.0, 27.0 }, { 54.0, 70.0 }, { 0.0, 0.0 }}}, 2, 0.76, 0.30f },
+        { "spacestation", "Space Station Soma", "SS-16", RadioBand::shortwave, "deep-space music", "Orbital feed", "http://ice6.somafm.com/spacestation-128-mp3", "https://somafm.com/spacestation/", "Deep-space programme music surfaces as an off-axis carrier.", 16.12, 0.58, {{{ 6.0, 13.0 }, { 34.0, 49.0 }, { 73.0, 89.0 }}}, 3, 0.71, 0.22f },
+        { "groovesalad", "Groove Salad", "KGS-89", RadioBand::fm, "ambient stereo", "Bay relay", "https://ice1.somafm.com/groovesalad-128-mp3", "https://somafm.com/groovesalad/", "Soft ambient programme rides the FM band with broad stereo wash.", 88.7, 0.32, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.91, 0.28f },
+        { "dronezone", "Drone Zone", "DRN-91", RadioBand::fm, "drone music", "Mountain repeater", "https://ice4.somafm.com/dronezone-128-mp3", "https://somafm.com/dronezone/", "Low drifting drones hold a dense wideband carrier.", 90.9, 0.34, {{{ 4.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.88, 0.27f },
+        { "secretagent", "Secret Agent", "AGT-94", RadioBand::fm, "spy soundtrack", "Night service", "https://ice2.somafm.com/secretagent-128-mp3", "https://somafm.com/secretagent/", "Spy soundtrack fragments punch through with sharp transients.", 94.3, 0.30, {{{ 18.0, 46.0 }, { 66.0, 95.0 }, { 0.0, 0.0 }}}, 2, 0.79, 0.29f },
+        { "beatblender", "Beat Blender", "BBL-99", RadioBand::fm, "club mix", "Metro uplink", "https://ice2.somafm.com/beatblender-128-mp3", "https://somafm.com/beatblender/", "Dense rhythmic programme makes a hot broadcast stripe.", 99.1, 0.33, {{{ 10.0, 34.0 }, { 48.0, 80.0 }, { 0.0, 0.0 }}}, 2, 0.84, 0.31f },
+        { "radioparadise", "Radio Paradise", "RP-103", RadioBand::fm, "eclectic stereo", "National syndication", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "Eclectic full-range music blooms across the upper FM dial.", 103.5, 0.38, {{{ 0.0, 95.0 }, { 0.0, 0.0 }, { 0.0, 0.0 }}}, 1, 0.94, 0.30f },
+        { "scanner_am", "SF Scanner Relay", "AM-680", RadioBand::am, "speech relay", "West coast skip", "http://ice2.somafm.com/scanner-128-mp3", "https://somafm.com/scanner/", "Narrow speech-heavy relay sitting low in the medium-wave band.", 680.0, 46.0, {{{ 12.0, 32.0 }, { 61.0, 90.0 }, { 0.0, 0.0 }}}, 2, 0.67, 0.28f },
+        { "missioncontrol_am", "Mission Control Relay", "AM-1010", RadioBand::am, "archival talk", "Central states", "http://ice2.somafm.com/missioncontrol-128-mp3", "https://somafm.com/missioncontrol/", "Capsule chatter and ambient beds seep through a talk-radio channel.", 1010.0, 52.0, {{{ 8.0, 24.0 }, { 40.0, 62.0 }, { 76.0, 95.0 }}}, 3, 0.72, 0.30f },
+        { "radioparadise_am", "Radio Paradise Relay", "AM-1520", RadioBand::am, "music relay", "Eastern clear-channel", "https://stream.radioparadise.com/mp3-192", "https://radioparadise.com/", "Music on a wide old transmitter with obvious top-end loss.", 1520.0, 58.0, {{{ 0.0, 16.0 }, { 44.0, 70.0 }, { 82.0, 95.0 }}}, 3, 0.64, 0.24f }
+    };
+}
+
+void MainComponent::loadBundledInternetRelays()
+{
+    const auto relayDir = juce::File::getSpecialLocation (juce::File::currentExecutableFile)
+                              .getParentDirectory()
+                              .getSiblingFile ("Resources")
+                              .getChildFile ("Assets")
+                              .getChildFile ("relays");
+
+    for (auto& relay : internetRelays)
+    {
+        auto assetKey = relay.key;
+
+        if (assetKey.endsWith ("_am"))
+            assetKey = assetKey.upToLastOccurrenceOf ("_am", false, false);
+
+        const auto mp3 = relayDir.getChildFile (assetKey + ".mp3");
+
+        if (! mp3.existsAsFile())
+            continue;
+
+        std::unique_ptr<juce::AudioFormatReader> reader (audioFormatManager.createReaderFor (mp3));
+
+        if (reader == nullptr || reader->sampleRate <= 0.0 || reader->lengthInSamples <= 0)
+            continue;
+
+        const auto targetSamples = (int) juce::jmin<juce::int64> ((juce::int64) std::round (reader->sampleRate * 12.0),
+                                                                  reader->lengthInSamples);
+
+        relay.buffer.setSize (1, targetSamples);
+        reader->read (&relay.buffer, 0, targetSamples, 0, true, false);
+        relay.sampleRate = (int) std::round (reader->sampleRate);
+        relay.playbackPosition = 0.0;
+        relay.loaded = true;
+        relay.status = "Bundled relay hot";
+    }
+}
+
+void MainComponent::startInternetRelayThread()
+{
+    stopInternetRelayThread();
+    internetRelayThreadShouldExit = false;
+    internetRelayThread = std::make_unique<std::thread> ([this] { runInternetRelayLoop(); });
+}
+
+void MainComponent::stopInternetRelayThread()
+{
+    internetRelayThreadShouldExit = true;
+
+    if (internetRelayThread != nullptr)
+    {
+        if (internetRelayThread->joinable())
+            internetRelayThread->join();
+
+        internetRelayThread.reset();
+    }
+}
+
+double MainComponent::getBandMinFrequency() const
+{
+    switch (currentRadioBand)
+    {
+        case RadioBand::am: return 530.0;
+        case RadioBand::fm: return 88.0;
+        case RadioBand::shortwave:
+        default: return 3.0;
+    }
+}
+
+double MainComponent::getBandMaxFrequency() const
+{
+    switch (currentRadioBand)
+    {
+        case RadioBand::am: return 1710.0;
+        case RadioBand::fm: return 108.0;
+        case RadioBand::shortwave:
+        default: return 18.0;
+    }
+}
+
+juce::String MainComponent::getBandLabel() const
+{
+    switch (currentRadioBand)
+    {
+        case RadioBand::am: return "AM";
+        case RadioBand::fm: return "FM";
+        case RadioBand::shortwave:
+        default: return "SW";
+    }
+}
+
+void MainComponent::setRadioBand (int newBandIndex)
+{
+    const auto newBand = static_cast<RadioBand> (juce::jlimit (0, 2, newBandIndex));
+
+    if (newBand == currentRadioBand)
+        return;
+
+    currentRadioBand = newBand;
+
+    switch (currentRadioBand)
+    {
+        case RadioBand::shortwave: tunedFrequency = 9.40; break;
+        case RadioBand::am: tunedFrequency = 1010.0; break;
+        case RadioBand::fm: tunedFrequency = 96.5; break;
+    }
+
+    tuningSlider.setValue (tunedFrequency, juce::dontSendNotification);
+    addLogLine ("Receiver band set to " + getBandLabel() + ".");
+    repaint();
+}
+
+void MainComponent::runInternetRelayLoop()
+{
+    while (! internetRelayThreadShouldExit)
+    {
+        const auto now = juce::Time::getMillisecondCounter();
+
+        for (int i = 0; i < (int) internetRelays.size() && ! internetRelayThreadShouldExit; ++i)
+        {
+            bool needsRefresh = false;
+
+            {
+                const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+                const auto& relay = internetRelays[(size_t) i];
+                needsRefresh = ! relay.loaded || now - relay.lastFetchTickMs > 90000u;
+            }
+
+            if (needsRefresh)
+                refreshInternetRelay (i);
+        }
+
+        for (int i = 0; i < 20 && ! internetRelayThreadShouldExit; ++i)
+            juce::Thread::sleep (250);
+    }
+}
+
+bool MainComponent::refreshInternetRelay (int relayIndex)
+{
+    if (! juce::isPositiveAndBelow (relayIndex, (int) internetRelays.size()))
+        return false;
+
+    InternetRelay relayCopy;
+
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+        relayCopy = internetRelays[(size_t) relayIndex];
+        internetRelays[(size_t) relayIndex].status = "Refreshing live cache";
+    }
+
+    int statusCode = 0;
+    const auto options = juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)
+                             .withConnectionTimeoutMs (5000)
+                             .withNumRedirectsToFollow (4)
+                             .withStatusCode (&statusCode)
+                             .withExtraHeaders ("Icy-MetaData: 0\r\nUser-Agent: PolarSignal/1.0\r\n");
+
+    std::unique_ptr<juce::InputStream> input (juce::URL (relayCopy.streamUrl).createInputStream (options));
+
+    if (input == nullptr || (statusCode >= 400 && statusCode < 600))
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+        internetRelays[(size_t) relayIndex].status = "Relay fetch failed";
+        return false;
+    }
+
+    juce::MemoryBlock encodedData;
+    juce::MemoryOutputStream encodedStream (encodedData, false);
+    std::array<char, 8192> chunk {};
+    const auto startTick = juce::Time::getMillisecondCounter();
+
+    while (! internetRelayThreadShouldExit)
+    {
+        const auto bytesRead = input->read (chunk.data(), (int) chunk.size());
+
+        if (bytesRead <= 0)
+            break;
+
+        encodedStream.write (chunk.data(), (size_t) bytesRead);
+
+        const auto elapsedMs = juce::Time::getMillisecondCounter() - startTick;
+
+        if (encodedData.getSize() >= 384 * 1024
+            || (encodedData.getSize() >= 96 * 1024 && elapsedMs > 1500u)
+            || elapsedMs > 4500u)
+            break;
+    }
+
+    if (encodedData.getSize() < 32 * 1024)
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+        internetRelays[(size_t) relayIndex].status = "Relay cache too thin";
+        return false;
+    }
+
+    juce::AudioFormatManager relayFormatManager;
+    relayFormatManager.registerBasicFormats();
+    auto memoryStream = std::make_unique<juce::MemoryInputStream> (encodedData.getData(), encodedData.getSize(), false);
+    std::unique_ptr<juce::AudioFormatReader> reader (relayFormatManager.createReaderFor (std::move (memoryStream)));
+
+    if (reader == nullptr || reader->sampleRate <= 0.0 || reader->lengthInSamples <= 0)
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+        internetRelays[(size_t) relayIndex].status = "Relay decode failed";
+        return false;
+    }
+
+    const auto targetSamples = (int) juce::jmin<juce::int64> ((juce::int64) std::round (reader->sampleRate * 8.0),
+                                                              reader->lengthInSamples);
+
+    if (targetSamples < 2048)
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+        internetRelays[(size_t) relayIndex].status = "Relay slice too short";
+        return false;
+    }
+
+    juce::AudioBuffer<float> decoded;
+    decoded.setSize (1, targetSamples);
+    reader->read (&decoded, 0, targetSamples, 0, true, false);
+
+    const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+    auto& relay = internetRelays[(size_t) relayIndex];
+    relay.buffer = decoded;
+    relay.sampleRate = (int) std::round (reader->sampleRate);
+    relay.playbackPosition = 0.0;
+    relay.lastFetchTickMs = juce::Time::getMillisecondCounter();
+    relay.loaded = true;
+    relay.status = "Live cache hot";
+    return true;
 }
 
 void MainComponent::prepareToPlay (int, double sampleRate)
 {
     currentSampleRate = sampleRate;
     noiseState = 0.0;
+    staticBedState = 0.0;
+    crackleState = 0.0;
+    heterodynePhaseA = 0.0;
+    heterodynePhaseB = 0.0;
+    heterodynePhaseC = 0.0;
+    staticFlutterPhase = 0.0;
+    lineHumPhase = 0.0;
+    pinkNoiseA = 0.0;
+    pinkNoiseB = 0.0;
+    pinkNoiseC = 0.0;
+    lowRumbleState = 0.0;
+    sputterEnvelope = 0.0;
+    burstEnvelope = 0.0;
     wowPhase = 0.0;
     crtPhase = 0.0;
+    radarTrackingPhase = 0.0;
+    radarHeightPhase = 0.0;
+    radarMotorPhase = 0.0;
+    radarAlarmPhase = 0.0;
+    radarFanState = 0.0;
+    radarSnowState = 0.0;
+    phoneBellPhaseA = 0.0;
+    phoneBellPhaseB = 0.0;
+    phoneClapperPhase = 0.0;
+    lastRadarSweepTickTime = -1000.0;
+    lastRadarDetectionTime = -1000.0;
+    lastRadarIffTime = -1000.0;
 }
 
 void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
@@ -395,12 +810,18 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
 
     NumbersStation* leadStation = nullptr;
     int leadDigit = -1;
+    double nearestCarrierError = 99.0;
+    double nearestRelayError = 99.0;
 
     for (auto& station : stations)
     {
+        if (currentRadioBand != RadioBand::shortwave)
+            continue;
+
         const auto liveFrequency = station.baseFrequencyMHz
                                  + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz;
         const auto tuningError = std::abs (tunedFrequency - liveFrequency);
+        nearestCarrierError = std::min (nearestCarrierError, tuningError);
         const auto lock = juce::jlimit (0.0, 1.0, 1.0 - tuningError / 0.28);
         const auto propagation = 0.45 + 0.55 * (0.5 + 0.5 * std::sin (simulationTimeSeconds * 0.22 + station.driftPhase));
         const auto signal = station.active ? propagation * lock * receiverGain * (1.0 - jammerStrength * 0.45) : 0.0;
@@ -415,6 +836,8 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
     double carrierPhase = 0.0;
     double formantPhase = 0.0;
     double keyedPhase = 0.0;
+    InternetRelay* leadRelay = nullptr;
+    double relaySignalStrength = 0.0;
 
     if (leadStation != nullptr)
     {
@@ -424,6 +847,35 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
         leadDigit = juce::jlimit (0,
                                   leadStation->intercept.encodedDigits.length() - 1,
                                   (int) std::floor (leadStation->broadcastClock * leadStation->cadenceDigitsPerSecond));
+    }
+
+    juce::SpinLock::ScopedTryLockType relayLock (internetRelayLock);
+
+    if (relayLock.isLocked())
+    {
+        const auto scenarioElapsed = std::fmod (simulationTimeSeconds, 95.0);
+
+        for (auto& relay : internetRelays)
+        {
+            relay.active = isWithinWindows (scenarioElapsed, relay.scheduleWindows, relay.scheduleWindowCount);
+
+            if (relay.band != currentRadioBand || ! relay.loaded || relay.buffer.getNumSamples() <= 0 || ! relay.active)
+                continue;
+
+            const auto tuningError = std::abs (tunedFrequency - relay.spectralFrequencyMHz);
+            nearestCarrierError = std::min (nearestCarrierError, tuningError);
+            nearestRelayError = std::min (nearestRelayError, tuningError);
+            const auto proximity = juce::jlimit (0.0, 1.0, 1.0 - tuningError / relay.spectralWidthMHz);
+            const auto relayStrength = proximity * receiverGain * (0.22 + currentStaticLevel * 0.34)
+                                     * (1.0 - currentSignalStrength * 0.45)
+                                     * (0.82 + 0.18 * relay.reliability);
+
+            if (relayStrength > relaySignalStrength)
+            {
+                relaySignalStrength = relayStrength;
+                leadRelay = &relay;
+            }
+        }
     }
 
     if (leadStation != nullptr && currentSignalStrength > 0.16 && leadDigit != currentSpokenDigit)
@@ -437,27 +889,218 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
         currentSpokenDigit = -1;
     }
 
+    const auto offTuneCarrier = juce::jlimit (0.0, 1.0, 1.0 - nearestCarrierError / 0.85);
+    const auto atmosphericFade = 0.35 + 0.65 * (0.5 + 0.5 * std::sin (simulationTimeSeconds * 0.19 + std::sin (simulationTimeSeconds * 0.047) * 1.7));
+    const auto nearRelayLock = juce::jlimit (0.0, 1.0, 1.0 - nearestRelayError / 0.70);
+    const auto isAM = currentRadioBand == RadioBand::am;
+    const auto isFM = currentRadioBand == RadioBand::fm;
+    double recentTargetCount = 0.0;
+    double recentHostileWeight = 0.0;
+    double trackingStrength = 0.0;
+
+    for (const auto& contact : contacts)
+    {
+        const auto age = simulationTimeSeconds - contact.lastSeen;
+
+        if (age > 10.0)
+            continue;
+
+        const auto freshness = juce::jlimit (0.0, 1.0, 1.0 - age / 10.0);
+        recentTargetCount += freshness;
+
+        if (contact.hostile)
+            recentHostileWeight += freshness * contact.signature;
+
+        trackingStrength = juce::jmax (trackingStrength, freshness * contact.signature);
+    }
+
     for (int i = 0; i < bufferToFill.numSamples; ++i)
     {
-        noiseState = 0.986 * noiseState + noiseSample() * 0.8;
-        wowPhase += 0.17 / currentSampleRate;
-        crtPhase += 42.0 / currentSampleRate;
+        float sample = 0.0f;
+        const auto whiteRadar = noiseSample();
+        const auto whiteRadar2 = noiseSample();
 
-        auto sample = static_cast<float> (noiseState * currentStaticLevel * 0.20);
-        sample += static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012);
+        radarFanState = 0.997 * radarFanState + whiteRadar * 0.06;
+        radarSnowState = 0.985 * radarSnowState + whiteRadar2 * 0.25;
+        radarTrackingPhase += (260.0 + trackingStrength * 180.0) / currentSampleRate;
+        radarHeightPhase += 1.25 / currentSampleRate;
+        radarMotorPhase += 9.0 / currentSampleRate;
+        radarAlarmPhase += (alertLevel >= 2 ? 4.0 : alertLevel >= 1 ? 2.2 : 0.0) / currentSampleRate;
 
-        if (phoneRinging)
+        if (radarTrackingPhase >= 1.0) radarTrackingPhase -= 1.0;
+        if (radarHeightPhase >= 1.0) radarHeightPhase -= 1.0;
+        if (radarMotorPhase >= 1.0) radarMotorPhase -= 1.0;
+        if (radarAlarmPhase >= 1.0) radarAlarmPhase -= 1.0;
+
+        const auto sweepAge = simulationTimeSeconds + (double) i / currentSampleRate - lastRadarSweepTickTime;
+        const auto detectAge = simulationTimeSeconds + (double) i / currentSampleRate - lastRadarDetectionTime;
+        const auto iffAge = simulationTimeSeconds + (double) i / currentSampleRate - lastRadarIffTime;
+        const auto sweepEnv = (float) juce::jlimit (0.0, 1.0, 1.0 - sweepAge / 0.085);
+        const auto detectEnv = (float) juce::jlimit (0.0, 1.0, 1.0 - detectAge / 0.065);
+        const auto iffEnv = (float) juce::jlimit (0.0, 1.0, 1.0 - iffAge / 0.11);
+        const auto fan = (float) radarFanState * 0.032f;
+        const auto motor = (float) (std::sin (2.0 * pi * radarMotorPhase) * 0.018
+                                  + std::sin (2.0 * pi * radarMotorPhase * 2.0) * 0.008);
+        const auto rawSnow = (float) radarSnowState * (0.018f + (float) recentTargetCount * 0.006f);
+        const auto returnBurst = std::tanh ((float) radarSnowState * (1.2f + (float) recentTargetCount * 0.3f)) * 0.035f * (0.2f + detectEnv);
+        const auto sweepTick = std::sin ((float) (2.0 * pi * 1180.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * sweepEnv * 0.11f;
+        const auto sweepThump = std::sin ((float) (2.0 * pi * 120.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * sweepEnv * 0.035f;
+        const auto targetPip = std::sin ((float) (2.0 * pi * 1620.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * detectEnv * 0.085f;
+        const auto iffA = std::sin ((float) (2.0 * pi * 1380.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * iffEnv * 0.035f;
+        const auto iffB = std::sin ((float) (2.0 * pi * 1760.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * juce::jlimit (0.0f, 1.0f, iffEnv - 0.28f) * 0.028f;
+        const auto trackingTone = std::sin ((float) (2.0 * pi * radarTrackingPhase)) * (float) juce::jlimit (0.0, 1.0, trackingStrength * 0.055);
+        const auto heightBuzz = std::sin ((float) (2.0 * pi * (110.0 * radarHeightPhase + std::sin (2.0 * pi * radarHeightPhase) * 0.12))) * 0.018f;
+        const auto relayClicks = ((int) std::floor ((simulationTimeSeconds + i / currentSampleRate) * 2.0) % 7 == 0 ? 0.012f : 0.0f);
+        auto alarm = 0.0f;
+
+        if (recentHostileWeight > 0.95 || alertLevel >= 2)
         {
-            ringPhase += 1300.0 / currentSampleRate;
-
-            if (ringPhase >= 1.0)
-                ringPhase -= 1.0;
-
-            const auto cadence = std::sin (2.0 * pi * std::fmod (simulationTimeSeconds * 1.7, 1.0)) > 0.0 ? 1.0 : 0.0;
-            sample += (float) (std::sin (2.0 * pi * ringPhase) * 0.14 * cadence);
+            const auto cadence = std::sin (2.0 * pi * radarAlarmPhase) > 0.0 ? 1.0f : 0.0f;
+            alarm = std::sin ((float) (2.0 * pi * 880.0 * (simulationTimeSeconds + (double) i / currentSampleRate))) * cadence * 0.06f;
         }
 
-        if (leadStation != nullptr && currentSignalStrength > 0.16)
+        if (! debugInternetRelaySolo)
+            sample += fan + motor + rawSnow + returnBurst + sweepTick + sweepThump + targetPip + iffA + iffB + trackingTone + heightBuzz + relayClicks + alarm;
+
+        if (! radioPoweredOn)
+        {
+            if (! debugInternetRelaySolo && activePhoneBuffer != nullptr)
+            {
+                const auto sampleIndex = (int) activePhonePosition;
+
+                if (juce::isPositiveAndBelow (sampleIndex, activePhoneBuffer->getNumSamples()))
+                {
+                    const auto frac = (float) (activePhonePosition - sampleIndex);
+                    const auto nextIndex = std::min (sampleIndex + 1, activePhoneBuffer->getNumSamples() - 1);
+                    const auto a = activePhoneBuffer->getSample (0, sampleIndex);
+                    const auto b = activePhoneBuffer->getSample (0, nextIndex);
+                    auto phoneSample = juce::jmap (frac, a, b);
+                    phoneLowpassState += 0.18f * (phoneSample - phoneLowpassState);
+                    const auto hpInput = phoneLowpassState;
+                    phoneHighpassState = 0.94f * (phoneHighpassState + hpInput - phoneHighpassInputState);
+                    phoneHighpassInputState = hpInput;
+                    sample += juce::jlimit (-0.8f, 0.8f, phoneHighpassState * 2.4f) * activePhoneGain;
+                    activePhonePosition += (double) activePhoneSampleRate / currentSampleRate;
+                }
+                else
+                {
+                    activePhoneBuffer = nullptr;
+                    activePhonePosition = 0.0;
+                }
+            }
+
+            left[i] = sample;
+
+            if (right != nullptr)
+                right[i] = sample;
+
+            continue;
+        }
+
+        const auto white = noiseSample();
+        const auto white2 = noiseSample();
+        const auto white3 = noiseSample();
+        const auto white4 = noiseSample();
+
+        noiseState = 0.986 * noiseState + white * 0.8;
+        staticBedState = 0.9975 * staticBedState + white2 * 0.22;
+        crackleState = 0.82 * crackleState + white3 * 0.65;
+        pinkNoiseA = 0.989 * pinkNoiseA + white * 0.17;
+        pinkNoiseB = 0.964 * pinkNoiseB + white2 * 0.09;
+        pinkNoiseC = 0.867 * pinkNoiseC + white3 * 0.05;
+        lowRumbleState = 0.9992 * lowRumbleState + white4 * 0.018;
+        wowPhase += 0.17 / currentSampleRate;
+        crtPhase += 42.0 / currentSampleRate;
+        staticFlutterPhase += (0.35 + jammerStrength * 0.9) / currentSampleRate;
+        lineHumPhase += 50.0 / currentSampleRate;
+
+        if (heterodynePhaseA >= 1.0) heterodynePhaseA -= 1.0;
+        if (heterodynePhaseB >= 1.0) heterodynePhaseB -= 1.0;
+        if (heterodynePhaseC >= 1.0) heterodynePhaseC -= 1.0;
+        if (staticFlutterPhase >= 1.0) staticFlutterPhase -= 1.0;
+        if (lineHumPhase >= 1.0) lineHumPhase -= 1.0;
+
+        const auto flutter = 0.55 + 0.45 * std::sin (2.0 * pi * staticFlutterPhase);
+        const auto selectiveFade = atmosphericFade * (0.72 + 0.28 * std::sin (2.0 * pi * (staticFlutterPhase * 0.31 + wowPhase * 0.12)));
+        const auto relayNoiseDuck = isFM ? (1.0 - nearRelayLock * 0.68)
+                                         : isAM ? (1.0 - nearRelayLock * 0.30)
+                                                : (1.0 - nearRelayLock * 0.42);
+        const auto hiss = noiseState * ((isFM ? 0.025 : isAM ? 0.060 : 0.05)
+                                      + currentStaticLevel * (isFM ? 0.030 : isAM ? 0.090 : 0.07)
+                                      + offTuneCarrier * (isFM ? 0.010 : 0.025)) * relayNoiseDuck;
+        const auto pinkBed = (pinkNoiseA * 0.55 + pinkNoiseB * 0.30 + pinkNoiseC * 0.15)
+                           * ((isFM ? 0.040 : isAM ? 0.12 : 0.09) + currentStaticLevel * (isFM ? 0.05 : isAM ? 0.16 : 0.13))
+                           * selectiveFade * relayNoiseDuck;
+        const auto bed = staticBedState * ((isFM ? 0.015 : isAM ? 0.055 : 0.03) + currentStaticLevel * (isFM ? 0.03 : isAM ? 0.11 : 0.08))
+                       * flutter * relayNoiseDuck;
+        const auto roar = lowRumbleState * ((isAM ? 0.065 : 0.04) + jammerStrength * 0.05 + currentStaticLevel * (isAM ? 0.05 : 0.03));
+        const auto impulseChance = 0.0009 + jammerStrength * 0.0025 + currentStaticLevel * 0.002 + offTuneCarrier * 0.0014;
+        const auto impulse = juce::Random::getSystemRandom().nextDouble() < impulseChance
+                               ? (noiseSample() * 0.28f)
+                               : 0.0f;
+        sputterEnvelope *= 0.992;
+        burstEnvelope *= 0.975;
+
+        if (juce::Random::getSystemRandom().nextDouble() < 0.0005 + jammerStrength * 0.001 + offTuneCarrier * 0.0008)
+            sputterEnvelope = 0.5 + juce::Random::getSystemRandom().nextDouble() * 0.9;
+
+        if (juce::Random::getSystemRandom().nextDouble() < 0.00012 + currentStaticLevel * 0.0008)
+            burstEnvelope = 0.7 + juce::Random::getSystemRandom().nextDouble() * 0.9;
+
+        const auto frying = std::tanh ((float) crackleState * (1.7f + (float) sputterEnvelope * (isFM ? 0.9f : 1.8f)))
+                          * ((isFM ? 0.004f : isAM ? 0.016f : 0.010f)
+                          + (float) currentStaticLevel * (isFM ? 0.010f : isAM ? 0.040f : 0.030f)
+                          + (float) offTuneCarrier * (isFM ? 0.010f : 0.022f));
+        const auto crackle = frying + (float) burstEnvelope * noiseSample() * (isFM ? 0.018f : isAM ? 0.095f : 0.07f) + impulse;
+
+        const auto heterodyneFreqA = 620.0 + 900.0 * jammerStrength + 220.0 * std::sin (2.0 * pi * wowPhase * 0.7);
+        const auto heterodyneFreqB = 1180.0 + 1400.0 * currentStaticLevel + 180.0 * std::sin (2.0 * pi * staticFlutterPhase);
+        const auto heterodyneFreqC = 180.0 + offTuneCarrier * 2100.0 + 90.0 * std::sin (2.0 * pi * (wowPhase * 1.9 + staticFlutterPhase * 0.4));
+        heterodynePhaseA += heterodyneFreqA / currentSampleRate;
+        heterodynePhaseB += heterodyneFreqB / currentSampleRate;
+        heterodynePhaseC += heterodyneFreqC / currentSampleRate;
+        const auto heterodyne = (std::sin (2.0 * pi * heterodynePhaseA) * 0.5
+                               + std::sin (2.0 * pi * heterodynePhaseB) * 0.5)
+                              * ((isFM ? 0.0015 : isAM ? 0.010 : 0.006) + jammerStrength * 0.05 + currentStaticLevel * (isFM ? 0.005 : 0.015));
+        const auto offTuneWhistle = std::sin (2.0 * pi * heterodynePhaseC)
+                                  * ((isFM ? 0.010 : isAM ? 0.018 : 0.002)
+                                  + offTuneCarrier * (isFM ? 0.020 : 0.040)
+                                  + jammerStrength * 0.006);
+        const auto motorboat = std::sin (2.0 * pi * (wowPhase * 42.0 + staticFlutterPhase * 0.9))
+                             * ((isAM ? 0.004 : 0.001) + jammerStrength * 0.008 + currentStaticLevel * (isAM ? 0.006 : 0.003));
+
+        const auto hum = std::sin (2.0 * pi * lineHumPhase) * (0.003 + jammerStrength * 0.01);
+
+        sample += debugInternetRelaySolo ? 0.0f
+                                         : static_cast<float> (hiss + pinkBed + bed + roar + crackle + heterodyne + offTuneWhistle + motorboat + hum);
+
+        if (! debugInternetRelaySolo)
+            sample += static_cast<float> ((smoothPulse (crtPhase) - 0.5) * 0.012);
+
+        if (! debugInternetRelaySolo && phoneRinging)
+        {
+            const auto ringTime = simulationTimeSeconds + (double) i / currentSampleRate;
+            const auto cadencePhase = std::fmod (ringTime, 2.4);
+            const auto burstActive = cadencePhase < 0.24 || (cadencePhase > 0.34 && cadencePhase < 0.58);
+            const auto envelope = burstActive ? (float) (0.55 + 0.45 * std::sin (2.0 * pi * std::fmod (ringTime * 7.5, 1.0)))
+                                              : 0.0f;
+
+            phoneBellPhaseA += 1290.0 / currentSampleRate;
+            phoneBellPhaseB += 1715.0 / currentSampleRate;
+            phoneClapperPhase += 22.0 / currentSampleRate;
+
+            if (phoneBellPhaseA >= 1.0) phoneBellPhaseA -= 1.0;
+            if (phoneBellPhaseB >= 1.0) phoneBellPhaseB -= 1.0;
+            if (phoneClapperPhase >= 1.0) phoneClapperPhase -= 1.0;
+
+            const auto bellA = std::sin (2.0 * pi * phoneBellPhaseA) * 0.075f;
+            const auto bellB = std::sin (2.0 * pi * phoneBellPhaseB) * 0.050f;
+            const auto clang = std::sin (2.0 * pi * phoneClapperPhase) > 0.82 ? 0.040f : 0.0f;
+            const auto bellNoise = noiseSample() * 0.006f;
+            sample += (bellA + bellB + clang + bellNoise) * envelope;
+        }
+
+        if (! debugInternetRelaySolo && leadStation != nullptr && currentSignalStrength > 0.16)
         {
             const auto digitIndex = juce::jlimit (0,
                                                   leadStation->intercept.encodedDigits.length() - 1,
@@ -496,15 +1139,18 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
             sample += voice * (float) (0.05 + currentSignalStrength * 0.16);
             sample += (float) ((currentSignalStrength - previousSignalStrength) * 0.08);
         }
-        else
+        else if (! debugInternetRelaySolo)
         {
             sample += (float) (std::sin (2.0 * pi * wowPhase * 6.0) * 0.02);
         }
 
-        const auto sweepPulse = std::sin (2.0 * pi * std::fmod (simulationTimeSeconds * 0.37 + i / currentSampleRate, 1.0));
-        sample += (float) (std::max (0.0, sweepPulse - 0.985) * 0.10);
+        if (! debugInternetRelaySolo)
+        {
+            const auto sweepPulse = std::sin (2.0 * pi * std::fmod (simulationTimeSeconds * 0.37 + i / currentSampleRate, 1.0));
+            sample += (float) (std::max (0.0, sweepPulse - 0.985) * 0.10);
+        }
 
-        if (activeVoiceBuffer != nullptr)
+        if (! debugInternetRelaySolo && activeVoiceBuffer != nullptr)
         {
             const auto sampleIndex = (int) activeVoicePosition;
 
@@ -525,6 +1171,88 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
             }
         }
 
+        if (! debugInternetRelaySolo && activePhoneBuffer != nullptr)
+        {
+            const auto sampleIndex = (int) activePhonePosition;
+
+            if (juce::isPositiveAndBelow (sampleIndex, activePhoneBuffer->getNumSamples()))
+            {
+                const auto frac = (float) (activePhonePosition - sampleIndex);
+                const auto nextIndex = std::min (sampleIndex + 1, activePhoneBuffer->getNumSamples() - 1);
+                const auto a = activePhoneBuffer->getSample (0, sampleIndex);
+                const auto b = activePhoneBuffer->getSample (0, nextIndex);
+                auto phoneSample = juce::jmap (frac, a, b);
+
+                // Telephone line band-limiting: gentle low-pass followed by a simple high-pass.
+                phoneLowpassState += 0.18f * (phoneSample - phoneLowpassState);
+                const auto hpInput = phoneLowpassState;
+                phoneHighpassState = 0.94f * (phoneHighpassState + hpInput - phoneHighpassInputState);
+                phoneHighpassInputState = hpInput;
+
+                auto bandPassed = juce::jlimit (-0.8f, 0.8f, phoneHighpassState * 2.4f);
+                bandPassed += noiseSample() * 0.01f;
+                sample += bandPassed * activePhoneGain;
+
+                activePhonePosition += (double) activePhoneSampleRate / currentSampleRate;
+            }
+            else
+            {
+                activePhoneBuffer = nullptr;
+                activePhonePosition = 0.0;
+            }
+        }
+
+        if (debugInternetRelaySolo && relayLock.isLocked())
+        {
+            for (auto& relay : internetRelays)
+            {
+                if (! relay.loaded || relay.buffer.getNumSamples() <= 0)
+                    continue;
+
+                const auto relayIndex = (int) relay.playbackPosition;
+
+                if (! juce::isPositiveAndBelow (relayIndex, relay.buffer.getNumSamples()))
+                    continue;
+
+                const auto nextIndex = (relayIndex + 1) % relay.buffer.getNumSamples();
+                const auto frac = (float) (relay.playbackPosition - relayIndex);
+                const auto a = relay.buffer.getSample (0, relayIndex);
+                const auto b = relay.buffer.getSample (0, nextIndex);
+                auto relaySample = juce::jmap (frac, a, b);
+                relaySample = std::tanh (relaySample * 1.45f);
+                sample += relaySample * (relay.gain * 1.05f);
+
+                relay.playbackPosition += (double) relay.sampleRate / currentSampleRate;
+
+                if (relay.playbackPosition >= (double) relay.buffer.getNumSamples())
+                    relay.playbackPosition = std::fmod (relay.playbackPosition, (double) relay.buffer.getNumSamples());
+            }
+        }
+        else if (leadRelay != nullptr && relaySignalStrength > 0.08 && relayLock.isLocked())
+        {
+            const auto relayIndex = (int) leadRelay->playbackPosition;
+
+            if (juce::isPositiveAndBelow (relayIndex, leadRelay->buffer.getNumSamples()))
+            {
+                const auto nextIndex = (relayIndex + 1) % leadRelay->buffer.getNumSamples();
+                const auto frac = (float) (leadRelay->playbackPosition - relayIndex);
+                const auto a = leadRelay->buffer.getSample (0, relayIndex);
+                const auto b = leadRelay->buffer.getSample (0, nextIndex);
+                auto relaySample = juce::jmap (frac, a, b);
+                const auto relayFlutter = 0.84f + 0.16f * std::sin ((float) (2.0 * pi * (wowPhase * 1.7 + relaySignalStrength)));
+                const auto squelch = juce::jlimit (0.0f, 1.0f, (float) relaySignalStrength * 1.55f);
+                relaySample = std::tanh (relaySample * (1.6f + (float) jammerStrength * 0.6f));
+                relaySample *= (leadRelay->gain * 1.45f) * squelch * relayFlutter;
+                relaySample += noiseSample() * 0.0035f * (1.0f - squelch);
+                sample += relaySample;
+
+                leadRelay->playbackPosition += (double) leadRelay->sampleRate / currentSampleRate;
+
+                if (leadRelay->playbackPosition >= (double) leadRelay->buffer.getNumSamples())
+                    leadRelay->playbackPosition = std::fmod (leadRelay->playbackPosition, (double) leadRelay->buffer.getNumSamples());
+            }
+        }
+
         left[i] = juce::jlimit (-0.95f, 0.95f, sample);
 
         if (right != nullptr)
@@ -538,23 +1266,26 @@ void MainComponent::releaseResources()
 
 void MainComponent::paint (juce::Graphics& g)
 {
-    juce::ColourGradient background (juce::Colour (0xff010201), 0.0f, 0.0f,
-                                     juce::Colour (0xff020603), 0.0f, (float) getHeight(),
-                                     false);
-    background.addColour (0.50, juce::Colour (0xff041008));
-    g.setGradientFill (background);
+    juce::ColourGradient bg (juce::Colour (0xff05080b), 0.0f, 0.0f,
+                             juce::Colour (0xff0a1014), 0.0f, (float) getHeight(), false);
+    bg.addColour (0.6, juce::Colour (0xff060c10));
+    g.setGradientFill (bg);
     g.fillAll();
 
-    auto bounds = getLocalBounds().reduced (16);
-    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.66f));
-    auto bottom = bounds.reduced (0, 8);
+    auto bounds = getLocalBounds().reduced (18);
+    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.62f));
+    bounds.removeFromTop (10);
+    auto bottom = bounds;
 
-    auto radarArea = top.removeFromLeft (top.proportionOfWidth (0.58f));
-    auto shortwaveArea = top.reduced (10, 0);
-    auto leftColumn = bottom.removeFromLeft (bottom.proportionOfWidth (0.38f));
-    auto phoneArea = leftColumn.removeFromBottom (leftColumn.proportionOfHeight (0.43f)).reduced (0, 6);
-    auto statusArea = leftColumn.reduced (0, 0);
-    auto intelArea = bottom.reduced (10, 0);
+    auto shortwaveArea = top.removeFromLeft (top.proportionOfWidth (0.30f)).reduced (0, 2);
+    top.removeFromLeft (10);
+    auto radarArea = top.removeFromLeft (top.proportionOfWidth (0.58f)).reduced (0, 2);
+    top.removeFromLeft (10);
+    auto statusArea = top.reduced (0, 2);
+
+    auto phoneArea = bottom.removeFromLeft (bottom.proportionOfWidth (0.30f)).reduced (0, 2);
+    bottom.removeFromLeft (10);
+    auto intelArea = bottom.reduced (0, 2);
 
     paintRadar (g, radarArea);
     paintShortwave (g, shortwaveArea);
@@ -566,38 +1297,176 @@ void MainComponent::paint (juce::Graphics& g)
 
 void MainComponent::resized()
 {
-    auto bounds = getLocalBounds().reduced (16);
-    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.66f));
-    auto shortwaveArea = top.removeFromRight (top.proportionOfWidth (0.42f)).reduced (14);
+    updateCustomControlLayout();
+}
+
+void MainComponent::updateCustomControlLayout()
+{
+    auto bounds = getLocalBounds().reduced (18);
+    auto top = bounds.removeFromTop (bounds.proportionOfHeight (0.62f));
+    bounds.removeFromTop (10);
+    auto bottom = bounds;
+    auto shortwaveArea = top.removeFromLeft (top.proportionOfWidth (0.30f)).reduced (14, 12);
 
     auto controls = shortwaveArea.removeFromBottom (124);
-    tuningLabel.setBounds (controls.removeFromTop (24));
-    tuningSlider.setBounds (controls.removeFromTop (32));
+    auto bandButtons = controls.removeFromTop (22);
+    radioPowerButtonBounds = bandButtons.removeFromLeft (44);
+    bandButtons.removeFromLeft (6);
+    shortwaveBandButtonBounds = bandButtons.removeFromLeft (bandButtons.proportionOfWidth (0.32f));
+    bandButtons.removeFromLeft (6);
+    amBandButtonBounds = bandButtons.removeFromLeft (bandButtons.proportionOfWidth (0.47f));
+    bandButtons.removeFromLeft (6);
+    fmBandButtonBounds = bandButtons;
     controls.removeFromTop (6);
-    gainLabel.setBounds (controls.removeFromTop (24));
-    gainSlider.setBounds (controls.removeFromTop (32));
-
-    auto topButtons = controls.removeFromTop (34);
-    holdButton.setBounds (topButtons.removeFromLeft (topButtons.proportionOfWidth (0.32f)));
-    topButtons.removeFromLeft (10);
-    cautionButton.setBounds (topButtons.removeFromLeft (topButtons.proportionOfWidth (0.47f)));
-    topButtons.removeFromLeft (10);
-    escalateButton.setBounds (topButtons);
+    tuningSliderBounds = controls.removeFromTop (32);
+    controls.removeFromTop (6);
+    gainSliderBounds = controls.removeFromTop (32);
 
     controls.removeFromTop (8);
-    auto notebookButtons = controls.removeFromTop (34);
-    pinStationButton.setBounds (notebookButtons.removeFromLeft (notebookButtons.proportionOfWidth (0.48f)));
-    notebookButtons.removeFromLeft (10);
-    flagStationButton.setBounds (notebookButtons);
+    auto topButtons = controls.removeFromTop (22);
+    holdButtonBounds = topButtons.removeFromLeft (topButtons.proportionOfWidth (0.32f));
+    topButtons.removeFromLeft (6);
+    cautionButtonBounds = topButtons.removeFromLeft (topButtons.proportionOfWidth (0.47f));
+    topButtons.removeFromLeft (6);
+    escalateButtonBounds = topButtons;
 
-    controls.removeFromTop (8);
-    answerPhoneButton.setBounds (controls.removeFromTop (34));
+    controls.removeFromTop (6);
+    auto notebookButtons = controls.removeFromTop (22);
+    pinButtonBounds = notebookButtons.removeFromLeft (notebookButtons.proportionOfWidth (0.48f));
+    notebookButtons.removeFromLeft (6);
+    flagButtonBounds = notebookButtons;
 
-    controls.removeFromTop (8);
-    auto outboundButtons = controls.removeFromTop (34);
-    callCommandButton.setBounds (outboundButtons.removeFromLeft (outboundButtons.proportionOfWidth (0.48f)));
-    outboundButtons.removeFromLeft (10);
-    callListeningPostButton.setBounds (outboundButtons);
+    controls.removeFromTop (6);
+    auto lineButtons = controls.removeFromTop (22);
+    callCommandButtonBounds = lineButtons.removeFromLeft (lineButtons.proportionOfWidth (0.48f));
+    lineButtons.removeFromLeft (6);
+    callListeningButtonBounds = lineButtons;
+
+    auto phoneArea = bottom.removeFromLeft (bottom.proportionOfWidth (0.30f)).reduced (0, 2);
+    auto phoneInner = phoneArea.reduced (16);
+    phoneInner.removeFromTop (26);
+    auto phoneBody = phoneInner.removeFromTop ((int) std::round (phoneInner.getHeight() * 0.85));
+    phoneBody.removeFromLeft (phoneBody.proportionOfWidth (0.34f));
+    auto phoneRight = phoneBody;
+    answerButtonBounds = phoneRight.removeFromBottom (42).reduced (4, 4);
+}
+
+void MainComponent::mouseDown (const juce::MouseEvent& event)
+{
+    grabKeyboardFocus();
+    const auto pos = event.getPosition();
+
+    auto beginDrag = [this, pos] (juce::Rectangle<int> bounds, DragTarget target, double minValue, double maxValue, double& state, juce::Slider& slider)
+    {
+        if (! bounds.contains (pos))
+            return false;
+
+        activeDragTarget = target;
+        const auto proportion = juce::jlimit (0.0, 1.0, (double) (pos.x - bounds.getX() - 80) / (double) juce::jmax (1, bounds.getWidth() - 134));
+        state = juce::jmap (proportion, minValue, maxValue);
+        slider.setValue (state, juce::dontSendNotification);
+        repaint();
+        return true;
+    };
+
+    if (beginDrag (tuningSliderBounds, DragTarget::tuning, getBandMinFrequency(), getBandMaxFrequency(), tunedFrequency, tuningSlider))
+        return;
+
+    if (beginDrag (gainSliderBounds, DragTarget::gain, 0.0, 1.0, receiverGain, gainSlider))
+        return;
+
+    if (radioPowerButtonBounds.contains (pos))
+    {
+        radioPoweredOn = ! radioPoweredOn;
+        addLogLine (radioPoweredOn ? "Receiver power restored." : "Receiver power cut.");
+        repaint();
+        return;
+    }
+    if (shortwaveBandButtonBounds.contains (pos)) { setRadioBand (0); return; }
+    if (amBandButtonBounds.contains (pos)) { setRadioBand (1); return; }
+    if (fmBandButtonBounds.contains (pos)) { setRadioBand (2); return; }
+    if (holdButtonBounds.contains (pos)) { buttonClicked (&holdButton); return; }
+    if (cautionButtonBounds.contains (pos)) { buttonClicked (&cautionButton); return; }
+    if (escalateButtonBounds.contains (pos)) { buttonClicked (&escalateButton); return; }
+    if (pinButtonBounds.contains (pos)) { buttonClicked (&pinStationButton); return; }
+    if (flagButtonBounds.contains (pos)) { buttonClicked (&flagStationButton); return; }
+    if (answerButtonBounds.contains (pos)) { buttonClicked (&answerPhoneButton); return; }
+    if (callCommandButtonBounds.contains (pos)) { buttonClicked (&callCommandButton); return; }
+    if (callListeningButtonBounds.contains (pos)) { buttonClicked (&callListeningPostButton); return; }
+}
+
+void MainComponent::mouseDrag (const juce::MouseEvent& event)
+{
+    const auto pos = event.getPosition();
+
+    auto updateDrag = [pos] (juce::Rectangle<int> bounds, double minValue, double maxValue)
+    {
+        return juce::jmap (juce::jlimit (0.0, 1.0, (double) (pos.x - bounds.getX() - 80) / (double) juce::jmax (1, bounds.getWidth() - 134)),
+                           minValue, maxValue);
+    };
+
+    if (activeDragTarget == DragTarget::tuning)
+    {
+        tunedFrequency = updateDrag (tuningSliderBounds, getBandMinFrequency(), getBandMaxFrequency());
+        tuningSlider.setValue (tunedFrequency, juce::dontSendNotification);
+        repaint();
+    }
+    else if (activeDragTarget == DragTarget::gain)
+    {
+        receiverGain = updateDrag (gainSliderBounds, 0.0, 1.0);
+        gainSlider.setValue (receiverGain, juce::dontSendNotification);
+        repaint();
+    }
+}
+
+void MainComponent::mouseUp (const juce::MouseEvent&)
+{
+    activeDragTarget = DragTarget::none;
+}
+
+bool MainComponent::keyPressed (const juce::KeyPress& key)
+{
+    if (key.getTextCharacter() == '1')
+    {
+        setRadioBand (0);
+        return true;
+    }
+
+    if (key.getTextCharacter() == '2')
+    {
+        setRadioBand (1);
+        return true;
+    }
+
+    if (key.getTextCharacter() == '3')
+    {
+        setRadioBand (2);
+        return true;
+    }
+
+    if (key.getTextCharacter() == 'b' || key.getTextCharacter() == 'B')
+    {
+        setRadioBand (((int) currentRadioBand + 1) % 3);
+        return true;
+    }
+
+    if (key.getTextCharacter() == 'r' || key.getTextCharacter() == 'R')
+    {
+        radioPoweredOn = ! radioPoweredOn;
+        addLogLine (radioPoweredOn ? "Receiver power restored." : "Receiver power cut.");
+        repaint();
+        return true;
+    }
+
+    if (key.getTextCharacter() == 't' || key.getTextCharacter() == 'T')
+    {
+        debugInternetRelaySolo = ! debugInternetRelaySolo;
+        addLogLine (debugInternetRelaySolo ? "Relay solo enabled." : "Relay solo cleared.");
+        repaint();
+        return true;
+    }
+
+    return false;
 }
 
 void MainComponent::timerCallback()
@@ -676,6 +1545,7 @@ void MainComponent::buttonClicked (juce::Button* button)
             phoneCaller = call.caller;
             phoneStatus = "Circuit open";
             phoneTranscript = call.transcript;
+            triggerPhoneClip (call.voiceKey);
             addLogLine ("Handset lifted: " + call.caller + ".");
         }
 
@@ -752,6 +1622,9 @@ void MainComponent::updateSimulation (double dtSeconds)
     previousSweepBearing = sweepBearingDegrees;
     sweepBearingDegrees = wrapDegrees (sweepBearingDegrees + sweepSpeedDegreesPerSecond * dtSeconds);
 
+    if (previousSweepBearing > sweepBearingDegrees)
+        lastRadarSweepTickTime = simulationTimeSeconds;
+
     radarNoise = 0.12 + 0.18 * (0.5 + 0.5 * std::sin (simulationTimeSeconds * 0.07));
     jammerStrength = 0.05 + 0.16 * (0.5 + 0.5 * std::sin (simulationTimeSeconds * 0.11 + 1.2));
 
@@ -780,6 +1653,12 @@ void MainComponent::updateSimulation (double dtSeconds)
 
             if (clarity > 0.22)
             {
+                lastRadarDetectionTime = simulationTimeSeconds;
+
+                if (! contact.hostile && (contact.kind.containsIgnoreCase ("aircraft")
+                                          || contact.kind.containsIgnoreCase ("satellite")))
+                    lastRadarIffTime = simulationTimeSeconds;
+
                 juce::String line;
                 line << contact.label
                      << "  "
@@ -982,19 +1861,49 @@ void MainComponent::resolveDecodedMessages()
 
 void MainComponent::updateSignalState()
 {
+    if (! radioPoweredOn)
+    {
+        previousSignalStrength = currentSignalStrength;
+        currentSignalStrength = 0.0;
+        currentStaticLevel = 0.0;
+        tunedStationName = getBandLabel() + " receiver cold";
+        tunedTranscript = "Receiver off";
+        stationFlavor = "Power removed from tuning rack.";
+        relayFeatureSummary = "Receiver offline";
+        return;
+    }
+
     previousSignalStrength = currentSignalStrength;
     currentSignalStrength = 0.0;
     currentStaticLevel = juce::jlimit (0.05, 0.9, 0.22 + radarNoise * 0.7 + jammerStrength * 0.5);
     tunedStationName = "Band noise";
-    tunedTranscript = "No station locked";
-    stationFlavor = "Static, auroral hiss, and distant carrier whistles.";
+    tunedTranscript = currentRadioBand == RadioBand::am ? "No medium-wave lock"
+                     : currentRadioBand == RadioBand::fm ? "No FM carrier held"
+                                                         : "No station locked";
+    stationFlavor = currentRadioBand == RadioBand::am ? "Skywave crackle, fading carriers, and low talk-radio ghosts."
+                   : currentRadioBand == RadioBand::fm ? "Wideband hiss, stereo wash, and capture-effect pumping."
+                                                       : "Static, auroral hiss, and distant carrier whistles.";
+    relayFeatureSummary = "Live relay cache cold";
+    stationFeatureSummary = currentRadioBand == RadioBand::shortwave ? "Multi-net shortwave traffic"
+                         : currentRadioBand == RadioBand::am ? "Medium-wave skip traffic"
+                                                             : "FM broadcast spill";
+    scheduleOutlook = currentRadioBand == RadioBand::shortwave ? scheduleOutlook
+                      : currentRadioBand == RadioBand::am ? "Night-skip fading"
+                                                          : "Local broadcast shelf";
+    factionMemorySummary = currentRadioBand == RadioBand::shortwave ? factionMemorySummary
+                           : currentRadioBand == RadioBand::am ? "Regional relay watch"
+                                                               : "Metro broadcast file";
 
     NumbersStation* bestStation = nullptr;
     double bestStrength = 0.0;
     double bestLiveFrequency = 0.0;
+    const auto scenarioElapsed = std::fmod (simulationTimeSeconds, 95.0);
 
     for (auto& station : stations)
     {
+        if (currentRadioBand != RadioBand::shortwave)
+            continue;
+
         const auto liveFrequency = station.baseFrequencyMHz
                                  + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz;
 
@@ -1019,6 +1928,63 @@ void MainComponent::updateSignalState()
         tunedTranscript = groupDigits (bestStation->intercept.partialDigits);
         stationFlavor = bestStation->sonicDescription;
         currentStaticLevel *= juce::jlimit (0.25, 1.0, 1.0 - bestStrength * 0.5);
+    }
+
+    const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+    InternetRelay* bestRelay = nullptr;
+    double bestRelayStrength = 0.0;
+    int loadedRelayCount = 0;
+
+    for (auto& relay : internetRelays)
+    {
+        relay.active = isWithinWindows (scenarioElapsed, relay.scheduleWindows, relay.scheduleWindowCount);
+
+        if (relay.band != currentRadioBand || ! relay.loaded || relay.buffer.getNumSamples() <= 0 || ! relay.active)
+            continue;
+
+        ++loadedRelayCount;
+
+        const auto tuningError = std::abs (tunedFrequency - relay.spectralFrequencyMHz);
+        const auto lockStrength = juce::jlimit (0.0, 1.0, 1.0 - tuningError / relay.spectralWidthMHz);
+        const auto relayStrength = lockStrength * receiverGain * (0.28 + currentStaticLevel * 0.22)
+                                 * (0.82 + 0.18 * relay.reliability);
+
+        if (relayStrength > bestRelayStrength)
+        {
+            bestRelayStrength = relayStrength;
+            bestRelay = &relay;
+        }
+    }
+
+    if (loadedRelayCount > 0)
+    {
+        relayFeatureSummary = "Live relays " + juce::String (loadedRelayCount) + " hot";
+
+        if (bestRelay != nullptr && bestRelayStrength > 0.12)
+        {
+            relayFeatureSummary << "  //  " << bestRelay->callSign
+                                << "  " << juce::String (bestRelay->spectralFrequencyMHz, currentRadioBand == RadioBand::am ? 0 : 2)
+                                << " " << (currentRadioBand == RadioBand::am ? "kHz" : "Mc");
+        }
+    }
+    else if (! internetRelays.empty())
+    {
+        relayFeatureSummary = currentRadioBand == RadioBand::am ? "Bandline soft"
+                            : currentRadioBand == RadioBand::fm ? "Broadcast shelf quiet"
+                                                                 : internetRelays.front().status;
+    }
+
+    if ((bestStation == nullptr || bestStrength < 0.24) && bestRelay != nullptr && bestRelayStrength > 0.20)
+    {
+        tunedStationName = bestRelay->callSign + "  " + bestRelay->name + "  "
+                         + juce::String (bestRelay->spectralFrequencyMHz, currentRadioBand == RadioBand::am ? 0 : 2)
+                         + " " + (currentRadioBand == RadioBand::am ? "kHz" : "Mc");
+        tunedTranscript = currentRadioBand == RadioBand::am ? "LIVE SPEECH / MUSIC RELAY"
+                        : currentRadioBand == RadioBand::fm ? "LIVE FM PROGRAMME"
+                                                            : "LIVE PROGRAMME BLEED";
+        stationFlavor = bestRelay->note;
+        currentSignalStrength = juce::jmax (currentSignalStrength, bestRelayStrength * 0.90);
+        currentStaticLevel *= juce::jlimit (0.40, 1.0, 1.0 - bestRelayStrength * 0.45);
     }
 }
 
@@ -1164,6 +2130,11 @@ void MainComponent::beginShiftScenario()
     currentSpokenDigit = -1;
     activeVoiceBuffer = nullptr;
     activeVoicePosition = 0.0;
+    activePhoneBuffer = nullptr;
+    activePhonePosition = 0.0;
+    phoneLowpassState = 0.0f;
+    phoneHighpassState = 0.0f;
+    phoneHighpassInputState = 0.0f;
     decodedSummary = "No traffic sheet entered";
     trafficSummary = "Correlation incomplete";
     stationFlavor = "Static, auroral hiss, and distant carrier whistles.";
@@ -1186,7 +2157,9 @@ void MainComponent::beginShiftScenario()
     activeCallProgress = 0.0;
     outboundCooldown = 0.0;
     outboundResponseTimer = 0.0;
-    ringPhase = 0.0;
+    lastRadarSweepTickTime = -1000.0;
+    lastRadarDetectionTime = -1000.0;
+    lastRadarIffTime = -1000.0;
 
     if (! stations.empty())
     {
@@ -1309,6 +2282,8 @@ void MainComponent::updateTelephone (double dtSeconds)
                                     ? "Command return. Matching traffic and a fast polar track justify a faster move to the red board."
                                     : "Command return. Hold amber unless the scope hardens. Radio traffic alone will not move their board.";
                 outboundStatus = "Command return logged";
+                triggerPhoneClip (decodedSummary.containsIgnoreCase ("TEST LAUNCH") ? "outbound_command_red"
+                                                                                    : "outbound_command_hold");
                 addLogLine ("Command return logged.");
             }
             else
@@ -1318,6 +2293,8 @@ void MainComponent::updateTelephone (double dtSeconds)
                                     ? "Kilo return. Their copy broke up as well. Final groups remain soft."
                                     : "Kilo return. Similar burst copied off-axis. Multipath present on the tail group.";
                 outboundStatus = "Kilo return logged";
+                triggerPhoneClip (tunedTranscript.contains("?") ? "outbound_kilo_soft"
+                                                                 : "outbound_kilo_clear");
                 addLogLine ("Kilo return logged.");
             }
         }
@@ -1334,6 +2311,8 @@ void MainComponent::updateTelephone (double dtSeconds)
             call.resolved = true;
             phoneStatus = "Call logged";
             trafficSummary = call.summary;
+            activePhoneBuffer = nullptr;
+            activePhonePosition = 0.0;
             addLogLine ("Line traffic logged: " + call.summary);
             activeCallIndex = -1;
         }
@@ -1412,6 +2391,45 @@ void MainComponent::loadVoiceAssets()
     }
 }
 
+void MainComponent::loadPhoneVoiceAssets()
+{
+    phoneVoiceClips.clear();
+
+    const auto assetsDir = juce::File::getSpecialLocation (juce::File::currentExecutableFile)
+                               .getParentDirectory()
+                               .getSiblingFile ("Resources")
+                               .getChildFile ("Assets")
+                               .getChildFile ("phone");
+
+    for (const auto& key : { juce::String ("norad_relay"),
+                             juce::String ("weather_desk"),
+                             juce::String ("sector_command"),
+                             juce::String ("listening_post_kilo"),
+                             juce::String ("outbound_command_red"),
+                             juce::String ("outbound_command_hold"),
+                             juce::String ("outbound_kilo_soft"),
+                             juce::String ("outbound_kilo_clear") })
+    {
+        const auto wav = assetsDir.getChildFile (key + ".wav");
+
+        if (! wav.existsAsFile())
+            continue;
+
+        std::unique_ptr<juce::AudioFormatReader> reader (audioFormatManager.createReaderFor (wav));
+
+        if (reader == nullptr)
+            continue;
+
+        PhoneVoiceClip clip;
+        clip.key = key;
+        clip.sampleRate = (int) reader->sampleRate;
+        clip.buffer.setSize (1, (int) reader->lengthInSamples);
+        reader->read (&clip.buffer, 0, (int) reader->lengthInSamples, 0, true, false);
+        clip.loaded = true;
+        phoneVoiceClips.push_back (std::move (clip));
+    }
+}
+
 void MainComponent::triggerStationDigit (const juce::String& stationKey, int digit, double playbackRate, float gain)
 {
     for (const auto& bank : voiceBanks)
@@ -1433,6 +2451,24 @@ void MainComponent::triggerStationDigit (const juce::String& stationKey, int dig
     }
 }
 
+void MainComponent::triggerPhoneClip (const juce::String& clipKey)
+{
+    for (const auto& clip : phoneVoiceClips)
+    {
+        if (clip.key != clipKey || ! clip.loaded)
+            continue;
+
+        activePhoneBuffer = &clip.buffer;
+        activePhoneSampleRate = clip.sampleRate;
+        activePhonePosition = 0.0;
+        activePhoneGain = 0.65f;
+        phoneLowpassState = 0.0f;
+        phoneHighpassState = 0.0f;
+        phoneHighpassInputState = 0.0f;
+        return;
+    }
+}
+
 void MainComponent::addLogLine (const juce::String& line)
 {
     const auto stamp = juce::String ((int) std::floor (simulationTimeSeconds / 60.0)).paddedLeft ('0', 2)
@@ -1447,13 +2483,14 @@ void MainComponent::addLogLine (const juce::String& line)
 void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
 {
     drawVectorPanel (g, area, 14.0f);
+    tintPanel (g, area, overlayGreen (0.080f), 14.0f);
 
     auto inner = area.reduced (18);
     auto header = inner.removeFromTop (42);
     auto dialArea = inner.removeFromTop (inner.getHeight() - 128);
     auto listArea = inner;
 
-    g.setColour (phosphor (0.96f));
+    g.setColour (phosphor (0.92f));
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
     g.drawText ("PPI SCOPE // POLAR SECTOR", header, juce::Justification::centredLeft);
 
@@ -1537,147 +2574,397 @@ void MainComponent::paintRadar (juce::Graphics& g, juce::Rectangle<int> area)
 void MainComponent::paintShortwave (juce::Graphics& g, juce::Rectangle<int> area)
 {
     drawVectorPanel (g, area, 14.0f);
+    tintPanel (g, area, overlayAmber (0.095f), 14.0f);
+    const auto bandMin = (float) getBandMinFrequency();
+    const auto bandMax = (float) getBandMaxFrequency();
+    const auto bandLabel = getBandLabel();
 
     auto inner = area.reduced (18);
     auto title = inner.removeFromTop (42);
-    auto featureArea = inner.removeFromTop (72);
+    auto featureArea = inner.removeFromTop (36);
     inner.removeFromTop (8);
-    auto meterArea = inner.removeFromTop (84);
+    auto meterArea = inner.removeFromTop (40);
     inner.removeFromTop (8);
-    auto transcriptArea = inner.removeFromTop (118);
+    auto spectrumArea = inner.removeFromTop (196);
     inner.removeFromTop (8);
+    auto controlsArea = inner.removeFromBottom (124);
+    inner.removeFromBottom (8);
     auto stationArea = inner;
 
-    g.setColour (phosphor (0.95f));
+    g.setColour (phosphor (0.92f));
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText ("HF INTERCEPT RACK", title, juce::Justification::centredLeft);
+    g.drawText (bandLabel + " RECEIVER", title, juce::Justification::centredLeft);
 
     drawVectorPanel (g, featureArea, 10.0f);
     drawVectorPanel (g, meterArea, 10.0f);
-    drawVectorPanel (g, transcriptArea, 10.0f);
+    drawVectorPanel (g, spectrumArea, 10.0f);
     drawVectorPanel (g, stationArea, 10.0f);
 
-    g.setColour (phosphor (0.88f));
-    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("NET CONDITION", featureArea.removeFromTop (22), juce::Justification::centredLeft);
-    g.setColour (juce::Colours::white.withAlpha (0.78f));
+    g.setColour (phosphor (0.84f));
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("NET", featureArea.removeFromTop (18), juce::Justification::centredLeft);
+    g.setColour (juce::Colours::white.withAlpha (0.82f));
     g.setFont (juce::FontOptions (13.0f));
-    g.drawFittedText (stationFeatureSummary, featureArea.reduced (2), juce::Justification::topLeft, 3);
+    auto featureLine = stationFeatureSummary + "  //  " + relayFeatureSummary;
 
-    g.setColour (phosphor (0.85f));
-    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("LOCK INDICATOR", meterArea.removeFromTop (22), juce::Justification::centredLeft);
+    if (debugInternetRelaySolo)
+        featureLine << "  //  RELAY SOLO";
 
-    auto bar = meterArea.reduced (12, 10).withTrimmedTop (10);
+    g.drawText (featureLine, featureArea.removeFromTop (16), juce::Justification::topLeft);
+    g.drawFittedText (scheduleOutlook, featureArea.reduced (2), juce::Justification::centredRight, 1);
+
+    g.setColour (phosphor (0.84f));
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("LOCK", meterArea.removeFromTop (18), juce::Justification::centredLeft);
+
+    auto bar = meterArea.reduced (12, 6).withTrimmedTop (4);
     g.setColour (juce::Colour (0xff020302));
     g.fillRoundedRectangle (bar.toFloat(), 6.0f);
     g.setColour (phosphor (0.98f));
     g.fillRoundedRectangle (bar.withWidth ((int) std::round (bar.getWidth() * currentSignalStrength)).toFloat(), 6.0f);
     g.setColour (juce::Colours::white.withAlpha (0.72f));
-    g.setFont (juce::FontOptions (13.0f));
-    g.drawText ("Static " + juce::String (currentStaticLevel, 2) + "   Jammer " + juce::String (jammerStrength, 2),
-                meterArea.removeFromBottom (22), juce::Justification::centredRight);
+    g.setFont (juce::FontOptions (12.5f));
+    g.drawText ("S " + juce::String (currentStaticLevel, 2) + "  J " + juce::String (jammerStrength, 2),
+                meterArea.removeFromBottom (16), juce::Justification::centredRight);
 
-    g.setColour (phosphor (0.88f));
+    g.setColour (phosphor (0.84f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("COPY SHEET", transcriptArea.removeFromTop (22), juce::Justification::centredLeft);
-    g.setFont (juce::FontOptions (15.0f));
-    g.drawText (tunedStationName, transcriptArea.removeFromTop (22), juce::Justification::centredLeft);
-    g.drawText (stationFlavor, transcriptArea.removeFromTop (18), juce::Justification::centredLeft);
-    g.setColour (phosphor (0.98f));
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawFittedText (tunedTranscript, transcriptArea.reduced (12), juce::Justification::centred, 2);
+    g.drawText ("SPECTRUM", spectrumArea.removeFromTop (22), juce::Justification::centredLeft);
 
-    g.setColour (phosphor (0.88f));
+    auto plotArea = spectrumArea.reduced (10, 6);
+    plotArea.removeFromTop (8);
+    auto footerArea = plotArea.removeFromBottom (18);
+
+    g.setColour (juce::Colours::white.withAlpha (0.05f));
+    g.fillRoundedRectangle (plotArea.toFloat(), 6.0f);
+    g.setColour (phosphor (0.08f));
+
+    for (int y = 0; y < 4; ++y)
+    {
+        const auto yy = juce::jmap (y / 3.0f, (float) plotArea.getBottom(), (float) plotArea.getY());
+        g.drawHorizontalLine ((int) yy, (float) plotArea.getX(), (float) plotArea.getRight());
+    }
+
+    if (currentRadioBand == RadioBand::shortwave)
+    {
+        for (int mhz = 3; mhz <= 18; mhz += 3)
+        {
+            const auto x = juce::jmap ((float) mhz, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+            g.drawVerticalLine ((int) x, (float) plotArea.getY(), (float) plotArea.getBottom());
+        }
+    }
+    else if (currentRadioBand == RadioBand::am)
+    {
+        for (int khz = 600; khz <= 1600; khz += 200)
+        {
+            const auto x = juce::jmap ((float) khz, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+            g.drawVerticalLine ((int) x, (float) plotArea.getY(), (float) plotArea.getBottom());
+        }
+    }
+    else
+    {
+        for (int mhz = 88; mhz <= 108; mhz += 4)
+        {
+            const auto x = juce::jmap ((float) mhz, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+            g.drawVerticalLine ((int) x, (float) plotArea.getY(), (float) plotArea.getBottom());
+        }
+    }
+
+    juce::Path noiseFloor;
+    const auto width = juce::jmax (1, plotArea.getWidth());
+
+    for (int px = 0; px < width; ++px)
+    {
+        const auto norm = width > 1 ? (float) px / (float) (width - 1) : 0.0f;
+        const auto freq = juce::jmap (norm, bandMin, bandMax);
+        auto amp = 0.08f
+                 + 0.05f * std::sin ((float) (simulationTimeSeconds * 0.7 + freq * 1.6))
+                 + 0.04f * std::sin ((float) (simulationTimeSeconds * 1.9 + freq * 0.55))
+                 + (float) currentStaticLevel * 0.28f;
+
+        for (const auto& station : stations)
+        {
+            if (currentRadioBand != RadioBand::shortwave)
+                continue;
+
+            const auto liveFrequency = (float) (station.baseFrequencyMHz
+                                     + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz);
+            const auto distance = std::abs (freq - liveFrequency);
+            const auto widthScale = station.morseStyle ? 0.10f : 0.18f;
+            const auto gaussian = std::exp (-distance * distance / (2.0f * widthScale * widthScale));
+            const auto activity = station.active ? 1.0f : 0.35f;
+            amp += gaussian * activity * (0.12f + (float) station.memoryTrust * 0.18f);
+        }
+
+        {
+            const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+
+            for (const auto& relay : internetRelays)
+            {
+                if (relay.band != currentRadioBand || ! relay.loaded)
+                    continue;
+
+                const auto distance = std::abs (freq - (float) relay.spectralFrequencyMHz);
+                const auto widthScale = (float) relay.spectralWidthMHz;
+                const auto shoulder = std::exp (-distance * distance / (2.0f * widthScale * widthScale));
+                amp += shoulder * (0.18f + relay.gain * 0.65f);
+            }
+        }
+
+        if (std::abs (freq - (float) tunedFrequency) < 0.05f)
+            amp += 0.10f;
+
+        amp = juce::jlimit (0.05f, 0.96f, amp);
+        const auto x = (float) plotArea.getX() + (float) px;
+        const auto y = juce::jmap (amp, 0.0f, 1.0f, (float) plotArea.getBottom() - 2.0f, (float) plotArea.getY() + 6.0f);
+
+        if (px == 0)
+            noiseFloor.startNewSubPath (x, y);
+        else
+            noiseFloor.lineTo (x, y);
+    }
+
+    g.setColour (overlayAmber (0.82f));
+    g.strokePath (noiseFloor, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    for (const auto& station : stations)
+    {
+        if (currentRadioBand != RadioBand::shortwave)
+            continue;
+
+        const auto liveFrequency = (float) (station.baseFrequencyMHz
+                                 + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz);
+        const auto x = juce::jmap (liveFrequency, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+        const auto peakHeight = station.active ? 0.72f : 0.38f;
+        g.setColour (station.faction == "friendly" ? overlayGreen (0.85f)
+                     : station.faction == "rival" ? bunkerRed (0.80f)
+                                                  : phosphor (0.80f));
+        g.drawVerticalLine ((int) x,
+                            juce::jmap (peakHeight, 0.0f, 1.0f, (float) plotArea.getBottom(), (float) plotArea.getY() + 8.0f),
+                            (float) plotArea.getBottom());
+    }
+
+    {
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
+
+        for (const auto& relay : internetRelays)
+        {
+            if (relay.band != currentRadioBand)
+                continue;
+
+            const auto centreX = juce::jmap ((float) relay.spectralFrequencyMHz, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+            const auto halfWidth = juce::jmax (6.0f, (float) plotArea.getWidth() * ((float) relay.spectralWidthMHz / (bandMax - bandMin)));
+            auto relayBand = juce::Rectangle<float> (centreX - halfWidth,
+                                                     (float) plotArea.getY() + 18.0f,
+                                                     halfWidth * 2.0f,
+                                                     (float) plotArea.getHeight() - 34.0f);
+            g.setColour (relay.active ? (relay.loaded ? overlayBlue (0.18f) : overlayBlue (0.08f))
+                                      : overlayBlue (0.04f));
+            g.fillRoundedRectangle (relayBand, 4.0f);
+            g.setColour (overlayBlue (relay.active ? (relay.loaded ? 0.78f : 0.38f)
+                                                   : 0.18f));
+            g.drawRoundedRectangle (relayBand, 4.0f, 1.0f);
+            g.drawFittedText (relay.callSign,
+                              relayBand.getSmallestIntegerContainer().removeFromTop (14),
+                              juce::Justification::centred, 1);
+        }
+    }
+
+    const auto tunedX = juce::jmap ((float) tunedFrequency, bandMin, bandMax, (float) plotArea.getX(), (float) plotArea.getRight());
+    g.setColour (phosphor (0.96f));
+    g.drawVerticalLine ((int) tunedX, (float) plotArea.getY(), (float) plotArea.getBottom());
+    g.drawText (juce::String ((int) std::round (bandMin)), footerArea.removeFromLeft (42), juce::Justification::centredLeft);
+    g.drawText (juce::String ((int) std::round (bandMax)) + " " + (currentRadioBand == RadioBand::am ? "kHz" : "Mc"),
+                footerArea.removeFromRight (72), juce::Justification::centredRight);
+    g.drawFittedText ("tuned " + juce::String (tunedFrequency, currentRadioBand == RadioBand::am ? 0 : 2)
+                    + " " + (currentRadioBand == RadioBand::am ? "kHz" : "Mc"),
+                      footerArea, juce::Justification::centred, 1);
+
+    g.setColour (phosphor (0.84f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("BAND BOARD", stationArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (12.5f));
 
-    const auto scenarioElapsed = std::fmod (simulationTimeSeconds, 95.0);
-    const auto& scenario = scenarios[(size_t) currentScenarioIndex];
-    const auto dayDrift = ((shiftIndex - 1) % 4 - 1.5) * 1.8;
-    const auto tensionDrift = scenario.tensionBias * 6.5;
-
     g.setColour (juce::Colours::white.withAlpha (0.72f));
-    g.drawText (scheduleOutlook, stationArea.removeFromTop (18), juce::Justification::topLeft);
     g.drawText (factionMemorySummary, stationArea.removeFromTop (18), juce::Justification::topLeft);
     g.setColour (phosphor (0.84f));
 
-    for (const auto& station : stations)
     {
-        const auto liveFrequency = station.baseFrequencyMHz
-                                 + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz;
+        const juce::SpinLock::ScopedLockType lock (internetRelayLock);
 
-        juce::String windows;
-        bool onAirNow = false;
-
-        for (int i = 0; i < station.scheduleWindowCount; ++i)
+        for (const auto& relay : internetRelays)
         {
-            const auto [baseStartTime, baseEndTime] = station.scheduleWindows[(size_t) i];
-            const auto stationBias = (station.reliability > 0.7 ? -0.8 : 1.2) + station.driftPhase;
-            auto startTime = baseStartTime + scenario.scheduleShiftSeconds + dayDrift + stationBias;
-            auto endTime = baseEndTime + scenario.scheduleShiftSeconds + dayDrift + stationBias + tensionDrift;
+            if (relay.band != currentRadioBand)
+                continue;
 
-            startTime = juce::jlimit (0.0, 92.0, startTime);
-            endTime = juce::jlimit (startTime + 1.5, 94.0, endTime);
+            juce::String windows;
 
-            if (i > 0)
-                windows << "  ";
+            for (int i = 0; i < relay.scheduleWindowCount; ++i)
+            {
+                if (i > 0)
+                    windows << "  ";
 
-            windows << formatWindow (startTime, endTime);
+                windows << formatWindow (relay.scheduleWindows[(size_t) i].first,
+                                         relay.scheduleWindows[(size_t) i].second);
+            }
 
-            if (scenarioElapsed >= startTime && scenarioElapsed <= endTime)
-                onAirNow = true;
+            juce::String line;
+            line << relay.callSign << "  " << juce::String (relay.spectralFrequencyMHz, currentRadioBand == RadioBand::am ? 0 : 2)
+                 << " " << (currentRadioBand == RadioBand::am ? "kHz" : "Mc") << "  " << relay.name;
+            g.drawText (line, stationArea.removeFromTop (18), juce::Justification::topLeft);
+            g.setColour (juce::Colours::white.withAlpha (0.60f));
+            g.drawText (relay.region + "  //  " + relay.style + "  //  src " + juce::String (relay.reliability, 2),
+                        stationArea.removeFromTop (16), juce::Justification::topLeft);
+            g.drawText ("sched " + windows + (relay.active ? "  hot" : "  quiet") + "  //  " + relay.status,
+                        stationArea.removeFromTop (16), juce::Justification::topLeft);
+            g.setColour (phosphor (0.84f));
+
+            if (stationArea.getHeight() < 34)
+                break;
         }
-
-        juce::String line;
-        line << station.name << "  " << juce::String (liveFrequency, 2)
-             << " Mc  src " << juce::String (station.reliability, 2)
-             << "  file " << juce::String (station.memoryTrust, 2)
-             << "  " << station.faction.toUpperCase()
-             << "  " << station.style;
-        g.drawText (line, stationArea.removeFromTop (18), juce::Justification::topLeft);
-
-        g.setColour (onAirNow ? phosphor (0.82f) : juce::Colours::white.withAlpha (0.55f));
-        g.drawText ("sched " + windows + (onAirNow ? "  hot" : ""), stationArea.removeFromTop (16), juce::Justification::topLeft);
-        g.drawText ("file T:" + juce::String (station.truthfulReports)
-                    + "  D:" + juce::String (station.deceptiveReports)
-                    + "  A:" + juce::String (station.ambiguousReports),
-                    stationArea.removeFromTop (16), juce::Justification::topLeft);
-        g.setColour (phosphor (0.84f));
-
-        if (stationArea.getHeight() < 34)
-            break;
     }
+
+    if (currentRadioBand == RadioBand::shortwave)
+    {
+        const auto scenarioElapsed = std::fmod (simulationTimeSeconds, 95.0);
+        const auto& scenario = scenarios[(size_t) currentScenarioIndex];
+        const auto dayDrift = ((shiftIndex - 1) % 4 - 1.5) * 1.8;
+        const auto tensionDrift = scenario.tensionBias * 6.5;
+
+        for (const auto& station : stations)
+        {
+            const auto liveFrequency = station.baseFrequencyMHz
+                                     + std::sin (simulationTimeSeconds * 0.05 + station.driftPhase) * station.driftMHz;
+
+            juce::String windows;
+            bool onAirNow = false;
+
+            for (int i = 0; i < station.scheduleWindowCount; ++i)
+            {
+                const auto [baseStartTime, baseEndTime] = station.scheduleWindows[(size_t) i];
+                const auto stationBias = (station.reliability > 0.7 ? -0.8 : 1.2) + station.driftPhase;
+                auto startTime = baseStartTime + scenario.scheduleShiftSeconds + dayDrift + stationBias;
+                auto endTime = baseEndTime + scenario.scheduleShiftSeconds + dayDrift + stationBias + tensionDrift;
+
+                startTime = juce::jlimit (0.0, 92.0, startTime);
+                endTime = juce::jlimit (startTime + 1.5, 94.0, endTime);
+
+                if (i > 0)
+                    windows << "  ";
+
+                windows << formatWindow (startTime, endTime);
+
+                if (scenarioElapsed >= startTime && scenarioElapsed <= endTime)
+                    onAirNow = true;
+            }
+
+            juce::String line;
+            line << station.name << "  " << juce::String (liveFrequency, 2)
+                 << " Mc  src " << juce::String (station.reliability, 2)
+                 << "  file " << juce::String (station.memoryTrust, 2)
+                 << "  " << station.faction.toUpperCase()
+                 << "  " << station.style;
+            g.drawText (line, stationArea.removeFromTop (18), juce::Justification::topLeft);
+
+            g.setColour (onAirNow ? phosphor (0.82f) : juce::Colours::white.withAlpha (0.55f));
+            g.drawText ("sched " + windows + (onAirNow ? "  hot" : ""), stationArea.removeFromTop (16), juce::Justification::topLeft);
+            g.drawText ("file T:" + juce::String (station.truthfulReports)
+                        + "  D:" + juce::String (station.deceptiveReports)
+                        + "  A:" + juce::String (station.ambiguousReports),
+                        stationArea.removeFromTop (16), juce::Justification::topLeft);
+            g.setColour (phosphor (0.84f));
+
+            if (stationArea.getHeight() < 34)
+                break;
+        }
+    }
+
+    drawVectorPanel (g, controlsArea, 10.0f);
+    auto controlInner = controlsArea.reduced (8);
+    auto bandRow = controlInner.removeFromTop (22);
+    drawPixelButton (g, bandRow.removeFromLeft (44), radioPoweredOn ? "ON" : "OFF", radioPoweredOn ? overlayGreen (0.95f) : bunkerRed (0.90f));
+    bandRow.removeFromLeft (6);
+    drawPixelButton (g, bandRow.removeFromLeft (bandRow.proportionOfWidth (0.32f)), "SW", currentRadioBand == RadioBand::shortwave ? overlayAmber (0.95f) : phosphor (0.40f));
+    bandRow.removeFromLeft (6);
+    drawPixelButton (g, bandRow.removeFromLeft (bandRow.proportionOfWidth (0.47f)), "AM", currentRadioBand == RadioBand::am ? overlayAmber (0.95f) : phosphor (0.40f));
+    bandRow.removeFromLeft (6);
+    drawPixelButton (g, bandRow, "FM", currentRadioBand == RadioBand::fm ? overlayAmber (0.95f) : phosphor (0.40f));
+    controlInner.removeFromTop (6);
+    drawPixelSlider (g, controlInner.removeFromTop (28), "BAND",
+                     (tunedFrequency - getBandMinFrequency()) / (getBandMaxFrequency() - getBandMinFrequency()),
+                     juce::String (tunedFrequency, currentRadioBand == RadioBand::am ? 0 : 2), overlayBlue (0.95f));
+    controlInner.removeFromTop (6);
+    drawPixelSlider (g, controlInner.removeFromTop (28), "GAIN", receiverGain,
+                     juce::String (receiverGain, 2), overlayGreen (0.95f));
+    controlInner.removeFromTop (8);
+
+    auto rowOne = controlInner.removeFromTop (22);
+    drawPixelButton (g, rowOne.removeFromLeft (rowOne.proportionOfWidth (0.32f)), "STBY", overlayGreen (0.95f));
+    rowOne.removeFromLeft (6);
+    drawPixelButton (g, rowOne.removeFromLeft (rowOne.proportionOfWidth (0.47f)), "AMBR", overlayAmber (0.95f));
+    rowOne.removeFromLeft (6);
+    drawPixelButton (g, rowOne, "RED", bunkerRed (0.95f));
+
+    controlInner.removeFromTop (6);
+    auto rowTwo = controlInner.removeFromTop (22);
+    drawPixelButton (g, rowTwo.removeFromLeft (rowTwo.proportionOfWidth (0.48f)), "MARK", overlayBlue (0.95f));
+    rowTwo.removeFromLeft (6);
+    drawPixelButton (g, rowTwo, "FLAG", overlayRed (0.95f));
+
+    controlInner.removeFromTop (6);
+    auto rowThree = controlInner.removeFromTop (22);
+    drawPixelButton (g, rowThree.removeFromLeft (rowThree.proportionOfWidth (0.32f)), "ANS", overlayBlue (0.95f));
+    rowThree.removeFromLeft (6);
+    drawPixelButton (g, rowThree.removeFromLeft (rowThree.proportionOfWidth (0.47f)), "CMD", overlayAmber (0.95f));
+    rowThree.removeFromLeft (6);
+    drawPixelButton (g, rowThree, "KILO", overlayGreen (0.95f));
 }
 
 void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
 {
     drawVectorPanel (g, area, 12.0f);
+    tintPanel (g, area, overlayAmber (0.075f), 12.0f);
 
     auto inner = area.reduced (16);
-    auto top = inner.removeFromTop (108);
+    auto topRow = inner.removeFromTop (104);
     inner.removeFromTop (8);
-    auto notebookArea = inner.removeFromTop (122);
+    auto notebookArea = inner.removeFromTop (140);
     inner.removeFromTop (8);
     auto logs = inner;
 
-    drawVectorPanel (g, top, 10.0f);
+    auto padArea = topRow.removeFromLeft (topRow.proportionOfWidth (0.46f));
+    topRow.removeFromLeft (8);
+    auto copyArea = topRow;
+
+    drawVectorPanel (g, padArea, 10.0f);
+    drawVectorPanel (g, copyArea, 10.0f);
     drawVectorPanel (g, notebookArea, 10.0f);
     drawVectorPanel (g, logs, 10.0f);
 
-    g.setColour (phosphor (0.94f));
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     g.drawText ("PAD LOCKER", area.removeFromTop (32), juce::Justification::centredTop);
 
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText ("Issue " + juce::String (dayIndex) + "  pad " + groupDigits (dayPad), top.removeFromTop (24), juce::Justification::centredLeft);
+    g.drawText ("Issue " + juce::String (dayIndex) + "  pad " + groupDigits (dayPad), padArea.removeFromTop (24), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
-    g.drawText ("Sheet " + decodedSummary, top.removeFromTop (24).reduced (0, 2), juce::Justification::topLeft, true);
-    g.drawText ("Read " + trafficSummary, top.removeFromTop (22).reduced (0, 2), juce::Justification::topLeft, true);
-    g.drawText ("Board " + outcomeBanner, top.reduced (0, 2), juce::Justification::topLeft, true);
+    g.drawText ("Sheet " + decodedSummary, padArea.removeFromTop (24).reduced (0, 2), juce::Justification::topLeft, true);
+    g.drawText ("Read " + trafficSummary, padArea.removeFromTop (22).reduced (0, 2), juce::Justification::topLeft, true);
+    g.drawText ("Board " + outcomeBanner, padArea.reduced (0, 2), juce::Justification::topLeft, true);
 
-    g.setColour (phosphor (0.90f));
+    g.setColour (phosphor (0.84f));
+    g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
+    g.drawText ("COPY SHEET", copyArea.removeFromTop (24), juce::Justification::centredLeft);
+    g.setColour (juce::Colours::white.withAlpha (0.84f));
+    g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+    g.drawText (tunedStationName, copyArea.removeFromTop (20), juce::Justification::topLeft);
+    g.setFont (juce::FontOptions (13.5f));
+    g.drawFittedText (stationFlavor, copyArea.removeFromTop (30), juce::Justification::topLeft, 2);
+    g.setColour (phosphor (0.98f));
+    g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
+    g.drawFittedText (tunedTranscript, copyArea.reduced (6), juce::Justification::centred, 3);
+
+    g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
     g.drawText ("FREQUENCY BOOK", notebookArea.removeFromTop (24), juce::Justification::centredLeft);
     g.setColour (juce::Colours::white.withAlpha (0.82f));
@@ -1714,7 +3001,7 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
             break;
     }
 
-    g.setColour (phosphor (0.90f));
+    g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
     g.drawText ("WATCH LOG", logs.removeFromTop (24), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
@@ -1726,10 +3013,11 @@ void MainComponent::paintIntel (juce::Graphics& g, juce::Rectangle<int> area)
 void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
 {
     drawVectorPanel (g, area, 12.0f);
+    tintPanel (g, area, overlayRed (0.070f), 12.0f);
 
     auto inner = area.reduced (16);
 
-    g.setColour (phosphor (0.92f));
+    g.setColour (phosphor (0.88f));
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     g.drawText ("ALERT PANEL", inner.removeFromTop (30), juce::Justification::centredLeft);
 
@@ -1755,7 +3043,7 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     g.fillRoundedRectangle (objectiveArea.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (objectiveArea.toFloat(), 10.0f, 1.1f);
-    g.setColour (phosphor (0.90f));
+    g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("TASKING", objectiveArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setColour (phosphor (0.76f));
@@ -1768,7 +3056,7 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     g.fillRoundedRectangle (scoreArea.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (scoreArea.toFloat(), 10.0f, 1.1f);
-    g.setColour (shiftResolved ? phosphor (shiftWin ? 0.88f : 0.62f) : phosphor (0.85f));
+    g.setColour (shiftResolved ? phosphor (shiftWin ? 0.88f : 0.62f) : phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("WATCH FILE", scoreArea.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
@@ -1781,7 +3069,7 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
     g.fillRoundedRectangle (inner.toFloat(), 10.0f);
     g.setColour (phosphor (0.18f));
     g.drawRoundedRectangle (inner.toFloat(), 10.0f, 1.1f);
-    g.setColour (phosphor (0.84f));
+    g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("TRACK FILE", inner.removeFromTop (22), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (14.0f));
@@ -1802,14 +3090,15 @@ void MainComponent::paintStatus (juce::Graphics& g, juce::Rectangle<int> area)
 void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area)
 {
     drawVectorPanel (g, area, 12.0f);
+    tintPanel (g, area, overlayBlue (0.075f), 12.0f);
 
     auto inner = area.reduced (16);
     auto header = inner.removeFromTop (26);
-    auto body = inner;
+    auto body = inner.removeFromTop ((int) std::round (inner.getHeight() * 0.85));
 
-    g.setColour (phosphor (0.92f));
+    g.setColour (phosphor (0.94f));
     g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
-    g.drawText ("LINE 4 // FIELD PHONE", header, juce::Justification::centredLeft);
+    g.drawText ("FIELD PHONE", header, juce::Justification::centredLeft);
 
     auto left = body.removeFromLeft (body.proportionOfWidth (0.34f));
     auto right = body;
@@ -1827,34 +3116,42 @@ void MainComponent::paintTelephone (juce::Graphics& g, juce::Rectangle<int> area
     handset.removeFromTop (8);
     g.fillEllipse (handset.removeFromTop (38).reduced (4).toFloat());
 
-    g.setColour (phoneRinging ? phosphor (0.96f) : phosphor (0.72f));
+    g.setColour (phoneRinging ? amber (0.96f) : phosphor (0.72f));
     g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
-    g.drawFittedText (phoneRinging ? "RING" : phoneAnswered ? "LIVE" : "IDLE",
+    g.drawFittedText (phoneRinging ? "RINGING" : phoneAnswered ? "CONNECTED" : "IDLE",
                       left.removeFromBottom (22), juce::Justification::centred, 1);
 
-    g.setColour (phosphor (0.86f));
+    g.setColour (phosphor (0.82f));
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     g.drawText (phoneCaller, right.removeFromTop (20), juce::Justification::topLeft);
     g.setColour (phosphor (0.78f));
     g.setFont (juce::FontOptions (13.5f));
-    g.drawFittedText (phoneStatus, right.removeFromTop (34), juce::Justification::topLeft, 2);
-    g.drawText (outboundStatus, right.removeFromTop (18), juce::Justification::topLeft);
-    g.drawFittedText (phoneTranscript, right.reduced (0, 2), juce::Justification::topLeft, 4);
+    g.drawFittedText (phoneStatus, right.removeFromTop (22), juce::Justification::topLeft, 1);
+    g.drawText (outboundStatus, right.removeFromTop (16), juce::Justification::topLeft);
+    auto answerArea = right.removeFromBottom (42).reduced (4, 4);
+    auto transcriptArea = right.reduced (0, 2);
+    g.drawFittedText (phoneTranscript, transcriptArea, juce::Justification::topLeft, 4);
+
+    const auto answerColour = phoneRinging ? amber (0.95f) : wireAccent().withAlpha (0.78f);
+    drawPixelButton (g, answerArea, phoneRinging ? "ANSWER PHONE" : "LIFT HANDSET", answerColour);
+    g.setColour (phoneRinging ? amber (0.82f) : phosphor (0.42f));
+    g.drawRoundedRectangle (answerArea.toFloat().expanded (4.0f), 8.0f, phoneRinging ? 2.0f : 1.0f);
 }
 
 void MainComponent::paintOverlay (juce::Graphics& g)
 {
-    g.setColour (phosphor (0.035f));
-    for (int y = 0; y < getHeight(); y += 4)
-        g.fillRect (0, y, getWidth(), 1);
+    const auto bounds = g.getClipBounds();
+    g.setColour (juce::Colours::white.withAlpha (0.025f));
+    for (int y = bounds.getY() + 14; y < bounds.getBottom() - 14; y += 4)
+        g.fillRect (bounds.getX() + 14, y, bounds.getWidth() - 28, 1);
 
-    juce::ColourGradient vignette (juce::Colours::transparentBlack, (float) getWidth() * 0.5f, (float) getHeight() * 0.5f,
-                                   juce::Colours::black.withAlpha (0.72f), (float) getWidth(), (float) getHeight(),
-                                   true);
-    vignette.addColour (0.55, juce::Colours::transparentBlack);
-    g.setGradientFill (vignette);
-    g.fillAll();
+    g.setColour (juce::Colours::black.withAlpha (0.12f));
+    for (int x = bounds.getX() + 14; x < bounds.getRight() - 14; x += 4)
+        g.fillRect (x, bounds.getY() + 14, 1, bounds.getHeight() - 28);
 
-    g.setColour (phosphor (0.06f + (scoreboardFlash ? 0.05f : 0.0f)));
-    g.fillEllipse ((float) getWidth() * 0.22f, (float) getHeight() * 0.10f, (float) getWidth() * 0.56f, (float) getHeight() * 0.78f);
+    if (scoreboardFlash)
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.06f));
+        g.fillRect (bounds.getX() + 18, bounds.getY() + 18, bounds.getWidth() - 36, bounds.getHeight() - 36);
+    }
 }

@@ -31,6 +31,7 @@ target_sources(PolarSignal PRIVATE
 target_compile_definitions(PolarSignal PRIVATE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
+    JUCE_USE_MP3AUDIOFORMAT=1
 )
 
 target_link_libraries(PolarSignal PRIVATE
